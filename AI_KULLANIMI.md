@@ -604,6 +604,30 @@ düzeltildi; 18/18 geçti.
   sıralama ve skorların modelle aynı olması, çubuk genişlikleri, kelimeler,
   "(seçili)" işareti). 2.3'ün 18 testi de yeniden geçti.
 
+**Kabul ettiklerim:** Adımın tamamı. Paneli tarayıcıda denedim.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım 2.5 — Tabloda "model: …" işareti
+
+**İstem:** "2.5'e geç."
+
+**Öneri / yapılanlar:**
+- Tabloda, kayıttaki sistem modelin önerisinden (`tahminSistem`) farklıysa
+  rozetin altında küçük gri "model: Frenler" yazısı; üzerine gelince
+  açıklaması görünüyor. Tahmini olmayan kayıtlarda (eski kayıtlar, örnekler,
+  model yüklenemeden girilenler) işaret çıkmıyor.
+- README 2. aşama özellikleri ve `tahminSistem` alanıyla güncellendi.
+- Uçtan uca test (jsdom, gerçek model dosyaları sahte `fetch` ile, gerçek
+  LocalStorage): model yüklenir → şikayet yazılır → Motor seçilir → kaydedilir
+  → tabloda "model: Frenler"; öneri kabul edilen kayıtta işaret yok;
+  LocalStorage'da `tahminSistem` var; örneklerde işaret yok; düzenlemede
+  "Uygula" ile işaret kalkıyor, başka sistem seçilince geri geliyor.
+  8/8 geçti; 2.3 (18) ve 2.4 (8) testleri de yeniden geçti.
+- Test dosyaları projeye eklenmedi (geçici klasörde).
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_

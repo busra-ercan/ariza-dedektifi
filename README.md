@@ -17,6 +17,18 @@ LocalStorage'da saklanır.
 - Özet kartları: toplam şikayet, EV şikayet oranı, en sık sistem
 - Örnek veri yükle/kaldır
 
+## Özellikler (2. aşama: model)
+
+- Ödev 2'deki TF-IDF + Linear SVM modeli tarayıcıda çalışır (sunucu yok);
+  uygulama açılınca bir kez yüklenir, yüklenemezse form elle çalışır
+- Şikayet metni yazıldıkça (20 karakterden sonra, 400 ms gecikmeyle) ya da
+  "Sistemi tahmin et" butonuyla sistem tahmini; sistem alanı otomatik
+  dolar, kullanıcı değiştirebilir
+- Tahmin paneli: en olası 3 sistem (göreli skor çubuğu; skorlar olasılık
+  değildir) ve kararı destekleyen kelimeler
+- Kayıtta modelin önerisi (`tahminSistem`) saklanır; kullanıcı öneriyi
+  değiştirdiyse tabloda "model: Frenler" gibi bir işaret görünür
+
 ## Teknolojiler
 
 - React + Vite (düz JavaScript)
@@ -37,11 +49,12 @@ npm run preview  # derlemeyi yerelde önizleme
 
 ```
 src/
-├── components/   OzetKartlari, SikayetFormu, SikayetListesi, SistemRozeti
-├── hooks/        useSikayetler: kayıt listesi + LocalStorage
-├── utils/        storage, dogrulama, filtre, istatistik, model (2. aşama)
+├── components/   OzetKartlari, SikayetFormu, SikayetListesi, SistemRozeti,
+│                 ModelDurumu, TahminPaneli
+├── hooks/        useSikayetler (kayıtlar + LocalStorage), useModel (model yükleme)
+├── utils/        storage, dogrulama, filtre, istatistik, model, tahmin
 └── data/         sistemler, markalar, ornekSikayetler
-public/model/     Eğitilmiş TF-IDF + Linear SVM modeli (2. aşama)
+public/model/     Eğitilmiş TF-IDF + Linear SVM modeli (model.json + model.bin)
 model_donusumu/   Modelin Python'dan JavaScript'e aktarılması ve doğrulaması
 ```
 
@@ -55,6 +68,7 @@ model_donusumu/   Modelin Python'dan JavaScript'e aktarılması ve doğrulaması
   modelYili: 2018,                 // ya da null
   elektrikli: false,
   sistem: "ENGINE",                // NHTSA değeri; ekranda "Motor"
+  tahminSistem: "SERVICE BRAKES",  // kayıt anında modelin önerisi ya da null
   kaynak: "kullanici",             // ya da "ornek"
   olusturmaTarihi: "…", guncellemeTarihi: "…"
 }
@@ -69,6 +83,7 @@ LocalStorage anahtarı: `ariza-dedektifi:sikayetler:v1`
 
 ## Yol haritası
 
-- **2. aşama:** Ödev 2 modeliyle tarayıcıda sistem tahmini; Türkçe
-  şikayetler için Chrome Translator API ile çeviri paneli
+- Türkçe şikayetler için Chrome Translator API ile çeviri paneli
   (bkz. `AI_KULLANIMI.md` → Plan notu).
+- Model için güven eşiği: Ödev 2 test kümesinden hesaplanacak
+  (bkz. `AI_KULLANIMI.md` → Açık konu).

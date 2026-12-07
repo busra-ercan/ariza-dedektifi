@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { SISTEMLER } from '../data/sistemler.js'
+import { SISTEMLER, degereGoreBul } from '../data/sistemler.js'
 import {
   aramaKelimeleri,
   eslesmeAraliklari,
@@ -10,6 +10,16 @@ import {
 import SistemRozeti from './SistemRozeti.jsx'
 
 const KISA_METIN_SINIRI = 100
+
+/**
+ * Kullanıcı modelin önerisini değiştirdiyse modelin önerdiği sistem; değilse null.
+ * Tahmini olmayan kayıtlarda (eski kayıtlar, örnekler, model yüklenemeden
+ * girilenler) işaret çıkmaz.
+ */
+function degistirilenOneri(k) {
+  if (!k.tahminSistem || k.tahminSistem === k.sistem) return null
+  return degereGoreBul(k.tahminSistem)?.etiket ?? k.tahminSistem
+}
 
 /** "FORD F-150 · 2018"; eksik parçalar atlanır, hiçbiri yoksa "—". */
 function aracBilgisi(k) {
@@ -206,6 +216,7 @@ export default function SikayetListesi({
                 // Kullanıcının tıklaması bu durumu tersine çevirir (açık ↔ kapalı).
                 const otomatikAcik = uzun && araliklar.some(([, son]) => son > kesim)
                 const acik = otomatikAcik !== acikMetinler.has(k.id)
+                const modelOnerisi = degistirilenOneri(k) // "model: Motor" işareti için
                 const parcalar = vurguParcalari(k.metin, araliklar, uzun && !acik ? kesim : k.metin.length)
 
                 return (
@@ -254,6 +265,14 @@ export default function SikayetListesi({
                     </td>
                     <td className="px-3 py-3">
                       <SistemRozeti deger={k.sistem} />
+                      {modelOnerisi && (
+                        <p
+                          className="mt-1 whitespace-nowrap text-[11px] text-slate-500"
+                          title="Model bu sistemi önermişti; kayıtta kullanıcının seçimi var."
+                        >
+                          model: {modelOnerisi}
+                        </p>
+                      )}
                     </td>
                     <td className="hidden whitespace-nowrap px-3 py-3 text-slate-500 md:table-cell">
                       {tarihYaz(k.olusturmaTarihi)}
