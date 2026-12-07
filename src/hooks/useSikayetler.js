@@ -61,6 +61,7 @@ export function kaydiGuncelle(kayit, alanlar) {
  *  guncelle(id, alanlar)
  *  sil(id)
  *  topluEkle(alanlarListesi, kaynak) : ör. örnek verileri yüklemek için
+ *  kaynagaGoreSil(kaynak) : ör. örnek verileri kaldırmak için
  *  kayitHatasi    : son yazma başarısız olduysa true (ör. depolama dolu)
  */
 export function useSikayetler() {
@@ -115,5 +116,12 @@ export function useSikayetler() {
     [degistir],
   )
 
-  return { sikayetler, ekle, guncelle, sil, topluEkle, kayitHatasi }
+  const kaynagaGoreSil = useCallback(
+    (kaynak) => {
+      degistir((liste) => liste.filter((k) => k.kaynak !== kaynak))
+    },
+    [degistir],
+  )
+
+  return { sikayetler, ekle, guncelle, sil, topluEkle, kaynagaGoreSil, kayitHatasi }
 }

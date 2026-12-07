@@ -168,9 +168,9 @@ commit mesajını önerecek.
 - Doğrulama 14 durumla test edildi; sayfa Vite üzerinden bir kez render
   edilip LocalStorage'dan okuma ve 10 sistem seçeneği kontrol edildi.
 
-**Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
+**Kabul ettiklerim:** Form, doğrulama kuralları ve hata gösterimi.
 
-**Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
+**Değiştirdiklerim:** Marka alanı ve elektrikli otomatik seçimi istedim (aşağıda).
 
 ### Adım 4 ek istekleri (commit öncesi)
 
@@ -233,9 +233,9 @@ listesinin başlığı "en sık 20" değil "Yaygın markalar" olsun.
 "THUNDERBOLT" gibi bir model adı "BOLT" yüzünden elektrikli sayılır. Bu
 Python kuralının da davranışı; birebir uyum istendiği için korundu.
 
-**Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
+**Kabul ettiklerim:** Tamamı. Formu tarayıcıda denedim, çalışıyor.
 
-**Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
+**Değiştirdiklerim:** Değişiklik yok.
 
 ---
 
@@ -256,3 +256,40 @@ değiştirilmesin, sadece plan notu eklensin.
   panelini açan tetikleyiciye dönüşebilir).
 - Chrome Translator API yalnızca destekleyen Chrome sürümlerinde var; API
   yoksa panel gizlenmeli ve kullanıcı İngilizce metin girmeye yönlendirilmeli.
+
+---
+
+## Adım 5 — Şikayet tablosu, rozetler, silme ve örnek veriler
+
+**İstem:** "5. adıma geç." (4. adımda istediğim tablo/rozet özellikleri
+bu adıma alınmıştı: uzun metinlerde ilk 100 karakter, tıklayınca tamamı;
+Elektrik sistemi rozeti farklı bir ikonla öne çıksın; örnek veri butonu.)
+
+**Öneri / yapılanlar:**
+- `SistemRozeti.jsx`: sisteme göre renkli rozet. Elektrik sistemi şimşek
+  ikonlu, daha koyu çerçeveli ve kalın yazılı. İkon `sistemler.js`'de
+  `ikon: 'simsek'` alanıyla tanımlanıyor; başka sisteme ikon eklemek tek
+  satır. Tanınmayan bir sistem değeri gelirse gri rozetle gösteriliyor.
+- `SikayetListesi.jsx`: Şikayet, Araç, EV, Sistem, Tarih sütunları.
+  - 100 karakterden uzun metinler kısaltılıp "devamı" ile gösteriliyor;
+    tıklayınca tamamı açılıyor, tekrar tıklayınca kısalıyor. Metin bir buton
+    olduğu için klavyeyle de açılabiliyor (`aria-expanded`).
+  - Silme iki adımlı: "Sil" → satırda "Emin misiniz? Evet, sil / Vazgeç".
+    Tarayıcının `confirm()` penceresi yerine satır içi onay seçildi.
+  - Örnek kayıtlar metnin başında küçük "örnek" etiketiyle görünüyor.
+  - Boş liste mesajı; dar ekranda tablo yatay kayıyor.
+- `ornekSikayetler.js`: her sistemden bir tane, 10 örnek şikayet. Metinler
+  gerçek NHTSA kaydı değil, NHTSA üslubunda yazıldı (dosyada belirtildi).
+  Elektrikli bilgisi yüklenirken `elektrikliMi()` ile hesaplanıyor (3'ü EV).
+- "Örnek veri yükle" butonu örnekleri `kaynak: 'ornek'` ile ekliyor;
+  örnek varken buton "Örnek verileri kaldır"a dönüşüyor (iki kez yükleyip
+  kopya oluşmasın diye). Hook'a `kaynagaGoreSil()` eklendi.
+- Kontrol: Ödev 2 modeli 10 örnek metnin hepsinde seçilen sistemle aynı
+  tahmini verdi (10/10). Örnekler kolay ve açık metinler olduğu için bu
+  modelin başarısı hakkında bilgi vermez; `model.js` ile `etiketeGoreBul()`
+  zincirinin birlikte çalıştığını gösterir.
+- Tablo, örnekler ve sınır durumlarla render edilip kontrol edildi.
+
+**Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
+
+**Değiştirdiklerim:** _(onaydan sonra doldurulacak)_

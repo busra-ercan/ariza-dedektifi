@@ -1,0 +1,186 @@
+import { useState } from 'react'
+import SistemRozeti from './SistemRozeti.jsx'
+
+const KISA_METIN_SINIRI = 100
+
+/** "FORD F-150 · 2018"; eksik parçalar atlanır, hiçbiri yoksa "—". */
+function aracBilgisi(k) {
+  const ad = [k.marka, k.model].filter(Boolean).join(' ')
+  const parcalar = [ad, k.modelYili].filter(Boolean)
+  return parcalar.length > 0 ? parcalar.join(' · ') : '—'
+}
+
+function tarihYaz(iso) {
+  const tarih = new Date(iso)
+  return Number.isNaN(tarih.getTime()) ? '—' : tarih.toLocaleDateString('tr-TR')
+}
+
+const KUCUK_BUTON =
+  'rounded px-2 py-1 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-offset-1'
+
+/**
+ * Şikayet tablosu.
+ * Props:
+ *  sikayetler      : gösterilecek kayıtlar
+ *  onSil(id)       : silme onaylanınca çağrılır
+ *  ornekVar        : listede örnek kayıt var mı (buton metnini belirler)
+ *  onOrnekYukle()  / onOrnekKaldir()
+ */
+export default function SikayetListesi({ sikayetler, onSil, ornekVar, onOrnekYukle, onOrnekKaldir }) {
+  // Metni tam açılmış kayıtların kimlikleri. Set: aynı anda birden çok açık olabilir.
+  const [acikMetinler, setAcikMetinler] = useState(() => new Set())
+  // Silme onayı bekleyen kayıt. Tarayıcının confirm() penceresi yerine satır
+  // içinde "Emin misiniz?" sorulur; sayfayı kilitlemez ve tasarıma uyar.
+  const [silinecekId, setSilinecekId] = useState(null)
+
+  function metniAcKapa(id) {
+    setAcikMetinler((onceki) => {
+      const yeni = new Set(onceki) // state'i yerinde değiştirmemek için kopya
+      if (yeni.has(id)) yeni.delete(id)
+      else yeni.add(id)
+      return yeni
+    })
+  }
+
+  function silmeyiOnayla(id) {
+    onSil(id)
+    setSilinecekId(null)
+  }
+
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+        <h2 className="text-lg font-semibold">
+          Şikayetler <span className="text-slate-500">({sikayetler.length})</span>
+        </h2>
+        {ornekVar ? (
+          <button
+            type="button"
+            onClick={onOrnekKaldir}
+            className={`${KUCUK_BUTON} border border-slate-300 text-slate-700 hover:bg-slate-50 focus:ring-slate-400`}
+          >
+            Örnek verileri kaldır
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onOrnekYukle}
+            className={`${KUCUK_BUTON} border border-blue-300 text-blue-700 hover:bg-blue-50 focus:ring-blue-500`}
+          >
+            Örnek veri yükle
+          </button>
+        )}
+      </div>
+
+      {sikayetler.length === 0 ? (
+        <p className="px-5 py-10 text-center text-sm text-slate-500">
+          Henüz şikayet yok. Formdan ekleyin ya da örnek verileri yükleyin.
+        </p>
+      ) : (
+        // Dar ekranlarda tablo yatay kaydırılır; sayfa düzeni bozulmaz
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[48rem] text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th scope="col" className="px-5 py-3 font-medium">Şikayet</th>
+                <th scope="col" className="px-3 py-3 font-medium">Araç</th>
+                <th scope="col" className="px-3 py-3 font-medium">EV</th>
+                <th scope="col" className="px-3 py-3 font-medium">Sistem</th>
+                <th scope="col" className="px-3 py-3 font-medium">Tarih</th>
+                <th scope="col" className="px-5 py-3 font-medium">
+                  <span className="sr-only">İşlemler</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {sikayetler.map((k) => {
+                const uzun = k.metin.length > KISA_METIN_SINIRI
+                const acik = acikMetinler.has(k.id)
+                const gorunenMetin =
+                  uzun && !acik ? `${k.metin.slice(0, KISA_METIN_SINIRI).trimEnd()}…` : k.metin
+
+                return (
+                  <tr key={k.id} className="align-top hover:bg-slate-50/60">
+                    <td className="max-w-md px-5 py-3">
+                      {k.kaynak === 'ornek' && (
+                        <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
+                          örnek
+                        </span>
+                      )}
+                      {uzun ? (
+                        // Uzun metin tıklanabilir: buton olduğu için klavyeyle de açılır
+                        <button
+                          type="button"
+                          lang="en"
+                          onClick={() => metniAcKapa(k.id)}
+                          aria-expanded={acik}
+                          title={acik ? 'Kısalt' : 'Tamamını göster'}
+                          className="text-left text-slate-800 hover:text-blue-700 focus:outline-none focus-visible:underline"
+                        >
+                          {gorunenMetin}
+                          <span className="ml-1 whitespace-nowrap text-xs text-blue-600">
+                            {acik ? 'kısalt' : 'devamı'}
+                          </span>
+                        </button>
+                      ) : (
+                        <span lang="en" className="text-slate-800">
+                          {k.metin}
+                        </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-slate-700">{aracBilgisi(k)}</td>
+                    <td className="px-3 py-3">
+                      {k.elektrikli ? (
+                        <span className="rounded bg-green-50 px-1.5 py-0.5 text-xs font-medium text-green-700">
+                          Evet
+                        </span>
+                      ) : (
+                        <span className="text-slate-400">Hayır</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-3">
+                      <SistemRozeti deger={k.sistem} />
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-slate-500">
+                      {tarihYaz(k.olusturmaTarihi)}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3 text-right">
+                      {silinecekId === k.id ? (
+                        <span className="inline-flex items-center gap-1">
+                          <span className="text-xs text-slate-600">Emin misiniz?</span>
+                          <button
+                            type="button"
+                            onClick={() => silmeyiOnayla(k.id)}
+                            className={`${KUCUK_BUTON} bg-red-600 text-white hover:bg-red-700 focus:ring-red-500`}
+                          >
+                            Evet, sil
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSilinecekId(null)}
+                            className={`${KUCUK_BUTON} text-slate-600 hover:bg-slate-100 focus:ring-slate-400`}
+                          >
+                            Vazgeç
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setSilinecekId(k.id)}
+                          aria-label={`Şikayeti sil: ${k.metin.slice(0, 40)}`}
+                          className={`${KUCUK_BUTON} text-red-600 hover:bg-red-50 focus:ring-red-500`}
+                        >
+                          Sil
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  )
+}

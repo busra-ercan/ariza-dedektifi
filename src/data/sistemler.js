@@ -4,11 +4,18 @@
 //         döndürdüğü adlarla HARFİ HARFİNE aynı olmalı; değiştirmeyin.
 // rozet : Rozet renkleri. Tailwind v4 sınıfları kaynak koddan tam metin
 //         olarak okuduğu için `bg-${renk}-100` gibi parçalı yazılmamalı.
+// ikon  : İsteğe bağlı; rozette etiketin önünde gösterilir. Şimdilik yalnızca
+//         Elektrik sistemi öne çıkarılıyor (şimşek).
 
 export const SISTEMLER = [
   { deger: 'ENGINE', etiket: 'Motor', rozet: 'bg-red-100 text-red-800 ring-red-600/20' },
   { deger: 'POWER TRAIN', etiket: 'Aktarma organları', rozet: 'bg-orange-100 text-orange-800 ring-orange-600/20' },
-  { deger: 'ELECTRICAL SYSTEM', etiket: 'Elektrik sistemi', rozet: 'bg-amber-100 text-amber-800 ring-amber-600/20' },
+  {
+    deger: 'ELECTRICAL SYSTEM',
+    etiket: 'Elektrik sistemi',
+    rozet: 'bg-amber-100 text-amber-900 ring-amber-500/60',
+    ikon: 'simsek',
+  },
   { deger: 'STEERING', etiket: 'Direksiyon', rozet: 'bg-teal-100 text-teal-800 ring-teal-600/20' },
   { deger: 'AIR BAGS', etiket: 'Hava yastıkları', rozet: 'bg-pink-100 text-pink-800 ring-pink-600/20' },
   { deger: 'SERVICE BRAKES', etiket: 'Frenler', rozet: 'bg-violet-100 text-violet-800 ring-violet-600/20' },

@@ -1,8 +1,18 @@
 import SikayetFormu from './components/SikayetFormu.jsx'
+import SikayetListesi from './components/SikayetListesi.jsx'
+import { elektrikliMi } from './data/markalar.js'
+import { ORNEK_SIKAYETLER } from './data/ornekSikayetler.js'
 import { useSikayetler } from './hooks/useSikayetler.js'
 
 function App() {
-  const { sikayetler, ekle, kayitHatasi } = useSikayetler()
+  const { sikayetler, ekle, sil, topluEkle, kaynagaGoreSil, kayitHatasi } = useSikayetler()
+  const ornekVar = sikayetler.some((k) => k.kaynak === 'ornek')
+
+  function ornekleriYukle() {
+    // Elektrikli bilgisi formdakiyle aynı kuraldan (elektrikli_mi) hesaplanır
+    const ornekler = ORNEK_SIKAYETLER.map((o) => ({ ...o, elektrikli: elektrikliMi(o.marka, o.model) }))
+    topluEkle(ornekler, 'ornek')
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -25,8 +35,13 @@ function App() {
 
         <SikayetFormu onKaydet={ekle} />
 
-        {/* Geçici: tablo 5. adımda gelecek */}
-        <p className="text-sm text-slate-500">Kayıtlı şikayet sayısı: {sikayetler.length}</p>
+        <SikayetListesi
+          sikayetler={sikayetler}
+          onSil={sil}
+          ornekVar={ornekVar}
+          onOrnekYukle={ornekleriYukle}
+          onOrnekKaldir={() => kaynagaGoreSil('ornek')}
+        />
       </main>
     </div>
   )
