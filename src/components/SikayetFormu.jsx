@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react'
 import { YAYGIN_MARKALAR, elektrikliNedeni } from '../data/markalar.js'
 import { SISTEMLER } from '../data/sistemler.js'
+import ModelDurumu from './ModelDurumu.jsx'
 import {
   EN_ESKI_YIL,
   METIN_EN_AZ,
@@ -56,11 +57,18 @@ function elektrikliKaynaginiBul(alanlar) {
  *                     kayıt oluşturma/güncelleme useSikayetler'de yapılır
  *  onVazgec()      : düzenlemeden çıkış (Vazgeç butonu ya da Esc)
  *  baslangicMesaji : form açılırken gösterilecek mesaj (ör. "güncellendi")
+ *  modelDurumu     : useModel() sonucu ({ asama, hata, tekrarDene }); yoksa gösterge çıkmaz
  *
  * Düzenlenecek kayıt değişince form, App'teki `key` sayesinde baştan kurulur;
  * başlangıç değerleri useState'e bir kez verilir, useEffect ile kopyalanmaz.
  */
-export default function SikayetFormu({ duzenlenen = null, onKaydet, onVazgec, baslangicMesaji = '' }) {
+export default function SikayetFormu({
+  duzenlenen = null,
+  onKaydet,
+  onVazgec,
+  baslangicMesaji = '',
+  modelDurumu = null,
+}) {
   const duzenleme = duzenlenen !== null
   const [alanlar, setAlanlar] = useState(() => (duzenleme ? kayittanForma(duzenlenen) : BOS_FORM))
   // Hatalar ilk "Kaydet" denemesinden sonra gösterilir; kullanıcı daha
@@ -159,7 +167,16 @@ export default function SikayetFormu({ duzenlenen = null, onKaydet, onVazgec, ba
       }`}
     >
       <div>
-        <h2 className="text-lg font-semibold">{duzenleme ? 'Şikayeti düzenle' : 'Yeni şikayet'}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">{duzenleme ? 'Şikayeti düzenle' : 'Yeni şikayet'}</h2>
+          {modelDurumu && (
+            <ModelDurumu
+              asama={modelDurumu.asama}
+              hata={modelDurumu.hata}
+              onTekrarDene={modelDurumu.tekrarDene}
+            />
+          )}
+        </div>
         {duzenleme && (
           <p className="text-xs text-slate-500">
             Değişiklikleri kaydetmek için "Güncelle"ye basın; vazgeçmek için Esc.

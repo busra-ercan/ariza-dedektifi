@@ -423,6 +423,86 @@ gösterilmesi kararı dahil. Tarayıcıda denedim.
 - Not: Yerelde Node 24 kullanıldı; Netlify'da Node 22 ayarlı. Vite 8 her
   ikisini de destekliyor, ama Node 22 ile ayrıca denenmedi.
 
+**Kabul ettiklerim:** Adımın tamamı. Mobil görünümü kontrol ettim.
+1. aşama tamamlandı.
+
+**Değiştirdiklerim:** Değişiklik yok. Netlify'a yayını 2. aşamadan sonra
+yapacağım.
+
+---
+
+# 2. AŞAMA — Modelin bağlanması
+
+## Planlama
+
+**İstem:** `model_donusumu/README.md` ve `model.js`'in okunup modelin nasıl
+çalıştığının kısaca anlatılmasını istedim. Ardından: model açılışta bir kez
+yüklensin (gösterge ve hata durumunda elle çalışma); metin yazıldıkça
+gecikmeyle ya da "Sistemi tahmin et" butonuyla tahmin yapılsın, sonuç
+`etiketeGoreBul()` ile sistem alanına otomatik yazılsın ama kullanıcı
+değiştirebilsin; en olası 3 sistem göreli skor çubuğuyla (yüzde değil)
+gösterilsin; destekleyen kelimeler etiket olarak gösterilsin; kayda
+`tahminSistem` eklensin ve kullanıcı modelin önerisini değiştirdiyse
+tabloda "model: Motor" gibi bir işaret çıksın. Koddan önce plan istedim.
+
+**Öneri:**
+- Yapay zekâ doğrulama betiğini (`dogrula.mjs`) yeniden çalıştırdı:
+  1.613 metinde sınıf farkı 0, en büyük skor farkı 0,0002, tahmin ~0,6 ms.
+- Gözlemler: model anlamsız ya da Türkçe metne de bir sınıf veriyor
+  (karakter n-gramları bir şeyle eşleşiyor); test verisindeki 113 "gerçek"
+  parçanın 65'inde en yüksek skor negatif; destekleyen ikili terimler stop
+  words atıldıktan sonra kurulduğu için "pedal went" gibi görünüyor;
+  `modeliYukle()` `r.ok` kontrolü yapmıyor.
+- Sistem alanı elektrikli alanıyla aynı mantıkla: kullanıcı elle seçene
+  kadar model doldurur; elle seçince model dokunmaz, "Uygula" ile önerisine
+  dönülebilir. `tahminSistem` kayıt anında son metinle yeniden hesaplanır.
+- Göreli skor çubuğu: 10 sistemin en düşük–en yüksek skoruna göre; olasılık
+  gibi okunmasın diye softmax/yüzde kullanılmaz, yanında ham skor yazar.
+- 5 alt adım: 2.1 `useModel` + gösterge, 2.2 `utils/tahmin.js`,
+  2.3 formda tahmin, 2.4 `TahminPaneli`, 2.5 tablo işareti.
+
+**Kararlarım:**
+1. Belirsizlik notu ("model kararsız") şimdilik gösterilmeyecek.
+2. Yazarken otomatik tahmin metin 20 karakteri geçince başlayacak
+   (buton her uzunlukta çalışır).
+3. Eski kayıtlara geriye dönük `tahminSistem` yazılmayacak; alan "kayıt
+   sırasında model ne dedi" bilgisini taşıyacak.
+4. `model.js`'e dokunulmayacak; `r.ok` kontrolü hook'ta yapılacak.
+
+**Açık konu — güven eşiği:** Test verisindeki "113 gerçek parça" notebook
+çıktılarından otomatik toplandı ve içinde şikayet olmayan satırlar da var;
+bu yüzden negatif skor oranı gerçek şikayetlerde daha düşük olabilir.
+Gerçek bir güven eşiğini ileride Ödev 2 test kümesinden (skor ile doğruluk
+ilişkisine bakarak) hesaplayacağım. O zamana kadar arayüzde belirsizlik
+notu yok.
+
+---
+
+## Adım 2.1 — Modelin yüklenmesi ve durum göstergesi
+
+**İstem:** "2.1. adımla başla."
+
+**Öneri / yapılanlar:**
+- `src/hooks/useModel.js`: model uygulama açılınca bir kez yükleniyor;
+  `asama` ('yukleniyor' / 'hazir' / 'hata'), `model`, `hata`, `tekrarDene`
+  döndürüyor.
+  - `r.ok` kontrolü için dosyalar hook'ta indiriliyor ve `model.js`'deki
+    `modeliKur()` ile kuruluyor. (`modeliYukle()` kendi içinde indirdiği
+    için cevabı kontrol etme imkânı vermiyor; `model.js` değiştirilmedi.)
+  - Anlaşılır hata mesajları: HTTP hatası, ağ hatası, JSON olmayan cevap
+    (ör. dosya yokken index.html dönmesi) ve model.bin boyutunun model.json
+    ile uyuşmaması (iki dosya farklı sürümden gelirse sessizce yanlış tahmin
+    yerine açık hata).
+  - Geliştirme modunda (StrictMode) efekt iki kez çalışsa da model bir kez
+    indiriliyor (ortak promise). Hata olursa ortak promise siliniyor, böylece
+    "Tekrar dene" gerçekten yeniden indiriyor.
+- `src/components/ModelDurumu.jsx`: formun başlığında küçük gösterge:
+  "Model yükleniyor…" (dönen simge), "Model hazır" ya da "Model yüklenemedi,
+  sistemi elle seçin" + "Tekrar dene". Form her durumda elle çalışıyor.
+- Test: yükleyici küçük bir yerel test sunucusuna karşı 5 senaryoyla
+  denendi (başarılı yükleme ve tahmin, 404, JSON yerine HTML, kesik
+  model.bin, ağ yok); hepsi beklenen sonucu verdi.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_

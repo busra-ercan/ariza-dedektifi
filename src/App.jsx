@@ -4,11 +4,14 @@ import SikayetFormu from './components/SikayetFormu.jsx'
 import SikayetListesi from './components/SikayetListesi.jsx'
 import { elektrikliMi } from './data/markalar.js'
 import { ORNEK_SIKAYETLER } from './data/ornekSikayetler.js'
+import { useModel } from './hooks/useModel.js'
 import { useSikayetler } from './hooks/useSikayetler.js'
 
 function App() {
   const { sikayetler, ekle, guncelle, sil, topluEkle, kaynagaGoreSil, kayitHatasi } = useSikayetler()
   const ornekVar = sikayetler.some((k) => k.kaynak === 'ornek')
+  // Model uygulama açılınca bir kez yüklenir; form, hata olsa da elle çalışır
+  const modelDurumu = useModel()
 
   // Düzenleme: yalnızca kimlik tutulur, kaydın kendisi listeden bulunur.
   // Kayıt bu sırada silinirse (ya da örnekler kaldırılırsa) bulunamaz ve
@@ -72,6 +75,7 @@ function App() {
           onKaydet={formuKaydet}
           onVazgec={duzenlemedenVazgec}
           baslangicMesaji={formMesaji}
+          modelDurumu={modelDurumu}
         />
 
         <SikayetListesi
