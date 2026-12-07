@@ -52,7 +52,7 @@ function App() {
         <div className="mx-auto max-w-6xl px-4 py-5">
           <h1 className="text-2xl font-bold">Arıza Dedektifi</h1>
           <p className="text-sm text-slate-600">
-            NHTSA araç şikayetlerini kaydedin ve araç sistemine göre inceleyin.
+            Sürücü anlatımından arızalı sisteme: Şikayet metninden araç sistemi tahmini ve arıza kaydı.
           </p>
         </div>
       </header>
@@ -88,6 +88,43 @@ function App() {
           onOrnekKaldir={() => kaynagaGoreSil('ornek')}
         />
       </main>
+
+      <footer className="mx-auto max-w-6xl border-t border-slate-200 px-4 py-6 text-xs leading-relaxed text-slate-500">
+        <ul className="space-y-1">
+          <li>
+            Tahminler yönlendirme amaçlıdır, profesyonel arıza teşhisinin yerini almaz. Güvenlikle
+            ilgili bir sorunda yetkili servise başvurun.
+          </li>
+          <li>
+            Model: ABD NHTSA 2020–2024 kamuya açık şikayet verisiyle eğitilmiş TF-IDF + Linear SVM
+            (test makro F1: 0,897). Bu uygulama NHTSA ile bağlantılı değildir.
+          </li>
+          <li>
+            Gizlilik: Veriler yalnızca bu tarayıcıda saklanır; çeviri cihaz içinde yapılır, şikayet
+            metni hiçbir sunucuya gönderilmez.
+          </li>
+          <li>
+            Büşra Ercan ·{' '}
+            <a
+              href="https://github.com/busra-ercan/ariza-dedektifi"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-slate-700"
+            >
+              GitHub
+            </a>{' '}
+            ·{' '}
+            <a
+              href="https://github.com/busra-ercan/vehicle-complaint-nlp-deep-learning"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-slate-700"
+            >
+              Model eğitimi
+            </a>
+          </li>
+        </ul>
+      </footer>
     </div>
   )
 }

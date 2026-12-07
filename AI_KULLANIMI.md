@@ -738,3 +738,35 @@ inerken ilerleme göstergesi. Koddan önce plan istedim.
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim (uygulama sonrası):** _(onaydan sonra doldurulacak)_
+
+---
+
+## Metinlerin düzeltilmesi
+
+**İstem:** Başlığın altındaki açıklamayı, `index.html` meta açıklamasını ve
+sayfa altını (footer) yeniden yazdırdım. Metinleri kendim verdim:
+- Alt başlık: "Sürücü anlatımından arızalı sisteme: Şikayet metninden araç
+  sistemi tahmini ve arıza kaydı."
+- Alt bilgi: tahminlerin yönlendirme amaçlı olduğu ve profesyonel teşhisin
+  yerini almadığı; model ve verisi (NHTSA 2020–2024, TF-IDF + Linear SVM,
+  test makro F1 0,897) ile NHTSA'yla bağlantı olmadığı; gizlilik (veriler
+  yalnızca tarayıcıda, çeviri cihaz içinde); proje ve model eğitimi
+  depolarına bağlantılar.
+
+**Gerekçem:**
+- Model arızanın nedenini değil, şikayetin hangi araç sistemiyle ilgili
+  olduğunu tahmin ediyor. Eski metin bunu anlatmıyordu; yeni metin
+  "arıza teşhisi" iddiasında bulunmadan ne yapıldığını söylüyor.
+- İddialı olmayan, dürüst bir dil istedim: tahminlerin yönlendirme amaçlı
+  olduğu, güvenlik sorunlarında servise başvurulması gerektiği ve
+  uygulamanın NHTSA ile resmî bir bağı olmadığı açıkça yazılsın.
+
+**Yapay zekânın katkısı:** Metinleri birebir uyguladı. Alt bilgideki
+sayıları (makro F1 0,897; 2020–2024 verisi) model eğitim deposunun
+README'sindeki test sonuçlarıyla karşılaştırıp doğruladı. Meta açıklamayı
+alt başlıkla aynı cümleye çevirdi. Daha önce kaldırdığımız "Veriler yalnızca
+bu tarayıcıda…" notu, yeni alt bilginin "Gizlilik" maddesine dönüştü.
+
+**Kabul ettiklerim:** Değişikliğin tamamı.
+
+**Değiştirdiklerim:** Metinler bana ait; yapay zekâ içerik önermedi.
