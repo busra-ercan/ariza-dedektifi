@@ -103,6 +103,37 @@ commit mesajını önerecek.
   ve storage fonksiyonlarının boş/bozuk/kota dolu durumları bir test
   betiğiyle denendi.
 
+**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım 3 — useSikayetler hook'u
+
+**İstem:** "3. adıma geçebilirsin."
+
+**Öneri / yapılanlar:**
+- `src/hooks/useSikayetler.js`: şikayet listesini tutan hook. Döndürdükleri:
+  `sikayetler`, `ekle`, `guncelle`, `sil`, `topluEkle` (örnek veriler için),
+  `kayitHatasi` (LocalStorage'a yazılamadıysa true).
+- Saf yardımcılar ayrı fonksiyonlar olarak dışa aktarıldı ve test edildi:
+  `alanlariTemizle` (boşluk temizleme, marka/model büyük harf, yıl → sayı
+  ya da null), `yeniKayitOlustur` (`crypto.randomUUID()`, `kaynak`,
+  tarihler), `kaydiGuncelle` (id, kaynak ve oluşturma tarihi korunur).
+- Büyük harf için `toLocaleUpperCase('tr')` bilerek kullanılmadı;
+  İngilizce marka adlarında "Kia" → "KİA" olurdu.
+- Yeni kayıtlar listenin en üstüne eklenir.
+
+**Testte bulunan ve düzeltilen iki sorun:**
+- `Boolean('hayır')` da `true` olduğu için `elektrikli` yalnızca gerçek
+  `true` değerinde doğru kabul edilecek şekilde değiştirildi.
+- İlk sürümde kaydetme `useEffect` içindeydi ve oxlint "effect içinde
+  setState zincirleme render'a yol açar" uyarısı verdi. Kaydetme, değişikliği
+  yapan işlemin içine (`degistir` fonksiyonu) taşındı: veri yalnızca gerçekten
+  değiştiğinde yazılıyor, ek render olmuyor ve sayfa ilk açıldığında
+  LocalStorage'a gereksiz yazma yapılmıyor.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
