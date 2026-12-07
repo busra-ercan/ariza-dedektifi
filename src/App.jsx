@@ -84,6 +84,11 @@ function App() {
           onOrnekKaldir={() => kaynagaGoreSil('ornek')}
         />
       </main>
+
+      <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-slate-500">
+        Veriler yalnızca bu tarayıcıda (LocalStorage) saklanır; başka bir cihazda ya da
+        tarayıcıda görünmez, tarayıcı verileri silinirse kaybolur.
+      </footer>
     </div>
   )
 }

@@ -182,14 +182,15 @@ export default function SikayetListesi({
       ) : (
         // Dar ekranlarda tablo yatay kaydırılır; sayfa düzeni bozulmaz
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[48rem] text-left text-sm">
+          <table className="w-full min-w-[40rem] text-left text-sm md:min-w-[48rem]">
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th scope="col" className="px-5 py-3 font-medium">Şikayet</th>
                 <th scope="col" className="px-3 py-3 font-medium">Araç</th>
                 <th scope="col" className="px-3 py-3 font-medium">EV</th>
                 <th scope="col" className="px-3 py-3 font-medium">Sistem</th>
-                <th scope="col" className="px-3 py-3 font-medium">Tarih</th>
+                {/* Dar ekranda tarih gizlenir; tablo daha az kaydırılır */}
+                <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">Tarih</th>
                 <th scope="col" className="px-5 py-3 font-medium">
                   <span className="sr-only">İşlemler</span>
                 </th>
@@ -213,7 +214,7 @@ export default function SikayetListesi({
                     className={`align-top ${k.id === duzenlenenId ? 'bg-blue-50' : 'hover:bg-slate-50/60'}`}
                     aria-current={k.id === duzenlenenId ? 'true' : undefined}
                   >
-                    <td className="max-w-md px-5 py-3">
+                    <td className="max-w-md px-5 py-3 wrap-anywhere">
                       {k.kaynak === 'ornek' && (
                         <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
                           örnek
@@ -254,7 +255,7 @@ export default function SikayetListesi({
                     <td className="px-3 py-3">
                       <SistemRozeti deger={k.sistem} />
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-slate-500">
+                    <td className="hidden whitespace-nowrap px-3 py-3 text-slate-500 md:table-cell">
                       {tarihYaz(k.olusturmaTarihi)}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-right">

@@ -391,6 +391,38 @@ biri farklı sistemden olduğu için kart tek başına "Motor" gösterirdi.
 Bunun yerine eşit sistemlerin hepsi gösteriliyor: 3'e kadar rozetle,
 daha fazlaysa "10 sistem eşit" ve altında sistem adları.
 
+**Kabul ettiklerim:** Adımın tamamı, eşitlikte tüm sistemlerin
+gösterilmesi kararı dahil. Tarayıcıda denedim.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım 9 — Son düzenlemeler ve yayın öncesi kontroller
+
+**İstem:** "9. adıma geç."
+
+**Öneri / yapılanlar:**
+- Mobil görünüm: dar ekranda tablonun Tarih sütunu gizleniyor ve tablonun
+  en küçük genişliği azaltıldı (daha az yatay kaydırma). Boşluksuz çok uzun
+  metinler (ör. bağlantılar) hücreyi taşırmadan satır kırıyor. Kartlar,
+  form ve filtre çubuğu dar ekranda alt alta diziliyor.
+- Boş durumlar gözden geçirildi: kayıt yok, filtreye uyan kayıt yok ve
+  kartlarda "—" mesajları önceki adımlarda vardı.
+- Sayfanın altına not eklendi: veriler yalnızca bu tarayıcıda saklanır,
+  başka cihazda görünmez.
+- Vite logosu yerine uygulamaya özel favicon (büyüteç + şimşek), sayfa
+  açıklaması (`meta description`) ve tema rengi eklendi.
+- README güncellendi: özellikler, klasör yapısı, kayıt yapısı, yayınlama.
+- Kontroller:
+  - Lint uyarısız, build hatasız.
+  - Netlify benzeri temiz kurulum: proje `node_modules` olmadan ayrı bir
+    klasöre kopyalanıp `npm ci` + `npm run build` çalıştırıldı, başarılı.
+  - `npm run preview` ile derleme sunuldu; sayfa, favicon ve model
+    dosyaları (2. aşama için `dist/model/` içinde) 200 ile yüklendi.
+- Not: Yerelde Node 24 kullanıldı; Netlify'da Node 22 ayarlı. Vite 8 her
+  ikisini de destekliyor, ama Node 22 ile ayrıca denenmedi.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
