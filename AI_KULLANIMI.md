@@ -575,6 +575,35 @@ bir sistem seçip sonra "Uygula" ile öneriye dönüp metni silerse eski seçimi
 geri geliyordu. Alan modele bırakılırken eski seçim de silinecek şekilde
 düzeltildi; 18/18 geçti.
 
+**Kabul ettiklerim:** Adımın tamamı. Otomatik tahmini tarayıcıda denedim.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım 2.4 — Tahmin paneli
+
+**İstem:** "2.4'e geç."
+
+**Öneri / yapılanlar:**
+- `src/components/TahminPaneli.jsx`: formun alt kısmında, Kaydet butonunun
+  üstünde. Tahmin yoksa (model hazır değil, metin kısa) görünmüyor.
+  - En olası 3 sistem: sıra, Türkçe ad, göreli skor çubuğu ve ham skor
+    ("+1,88"). İlk sistemin çubuğu mavi ve tam; diğerleri gri. Çubuk
+    10 sistemin en düşük–en yüksek skoruna göre; en düşük skor da görünsün
+    diye en az %2. Altında "Skorlar olasılık değildir" açıklaması.
+  - Formda seçili sistemin satırında "(seçili)" yazıyor; kullanıcı modelin
+    2. önerisini seçerse işaret oraya geçiyor, sıralama değişmiyor.
+  - Destekleyen kelimeler: kazanan sistemi destekleyen kelime terimleri
+    etiket olarak; üzerine gelince katkısı görünüyor. Yoksa kararın karakter
+    parçalarına ve sabit terime dayandığı yazıyor.
+- Çubuk genişliği veriden geldiği için satır içi stil kullanıldı (Tailwind
+  dinamik sınıf üretemez). Dar ekranda sütunlar daraltıldı; 320 px'de de
+  çubuğa yer kalıyor.
+- Test (jsdom, gerçek modelle): 8 senaryo (panelin görünüp kaybolması,
+  sıralama ve skorların modelle aynı olması, çubuk genişlikleri, kelimeler,
+  "(seçili)" işareti). 2.3'ün 18 testi de yeniden geçti.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_

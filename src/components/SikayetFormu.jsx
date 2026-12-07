@@ -8,6 +8,7 @@ import {
   otomatikTahminYapilirMi,
 } from '../utils/tahmin.js'
 import ModelDurumu from './ModelDurumu.jsx'
+import TahminPaneli from './TahminPaneli.jsx'
 import {
   EN_ESKI_YIL,
   METIN_EN_AZ,
@@ -439,6 +440,9 @@ export default function SikayetFormu({
           {hataMesaji('sistem')}
         </div>
       </div>
+
+      {/* Tahmin varsa: en olası 3 sistem ve destekleyen kelimeler */}
+      <TahminPaneli tahmin={tahmin} secilen={sistem} />
 
       <div className="flex items-center gap-4">
         <button
