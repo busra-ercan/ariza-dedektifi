@@ -531,6 +531,50 @@ notu yok.
   ilk çubuk tam, sıralama azalan; sarmalayıcı ham model sonucunu
   değiştirmiyor; boş metin, yalnız noktalama ve model yokken `null`.
 
+**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
+
+**Değiştirdiklerim:** Değişiklik yok. (2.1'in commit mesajı yanlışlıkla yer
+tutucu metinle girmişti; yapay zekâ fark etti, `git commit --amend` ile
+düzelttim.)
+
+---
+
+## Adım 2.3 — Formda tahmin ve sistem alanının otomatik dolması
+
+**İstem:** "2.3'e geç."
+
+**Öneri / yapılanlar:**
+- Metin 20 karakteri geçince, yazma durduktan 400 ms sonra tahmin
+  yapılıyor. Metin kısalırsa öneri temizleniyor; ekrandaki öneri her zaman
+  ekrandaki metne ait.
+- "Sistemi tahmin et" butonu (Sistem alanının yanında) beklemeden ve her
+  uzunlukta tahmin ediyor. Model hazır değilse ya da metin boşsa pasif.
+- Sistem alanı: kullanıcı listeden seçene kadar modelin önerisini izliyor
+  (açık mavi zemin, altında "Model önerdi."). Kullanıcı seçince model
+  dokunmuyor; altında "Modelin önerisi: Frenler · Uygula" görünüyor.
+- Teknik tercih: tahmin ve sistem değeri state'e kopyalanmıyor, her
+  render'da model + metin + kullanıcı seçiminden hesaplanıyor (tahmin ~1 ms).
+  Öneriyi alana yazan bir `useEffect` yok; yalnızca gecikme için bir
+  zamanlayıcı var.
+- Kayıt: `tahminSistem` kaydet anında son metinle yeniden hesaplanıyor;
+  kullanıcı yazıp beklemeden kaydederse de doğru tahmin giriyor. Model
+  yoksa ve düzenlemede metin değişmediyse kayıttaki tahmin korunuyor.
+  `alanlariTemizle()` geçersiz değerleri `null` yapıyor.
+- Düzenleme: kayıt açılınca tahmin hemen yapılıyor. Kayıttaki sistem
+  modelin önerisinden farklıysa kullanıcının seçimi sayılıp korunuyor.
+  Model yüklenemese de kayıttaki sistem kaybolmuyor.
+- Türkçe metinde öneri altında "öneri güvenilir değil" uyarısı.
+- Yardımcılar `tahmin.js`'e eklendi: `gecerliSistem()`,
+  `baslangicSistemKaynagi()`, `guvenliTahmin()`.
+
+**Test:** jsdom ile (yalnızca geçici klasöre kuruldu, projeye eklenmedi)
+form gerçek modelle 18 senaryoda denendi: gecikme, kısa metin, kullanıcı
+seçimi ve "Uygula", beklemeden kaydetme, buton, düzenleme, model yokken
+çalışma, Türkçe metin. İlk çalıştırmada bir hata bulundu: kullanıcı önce
+bir sistem seçip sonra "Uygula" ile öneriye dönüp metni silerse eski seçimi
+geri geliyordu. Alan modele bırakılırken eski seçim de silinecek şekilde
+düzeltildi; 18/18 geçti.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_

@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { gecerliSistemMi } from '../data/sistemler.js'
 import { sikayetleriOku, sikayetleriYaz } from '../utils/storage.js'
 
 // ---------------------------------------------------------------------------
@@ -21,6 +22,9 @@ export function alanlariTemizle(alanlar) {
     // Yalnızca gerçek true kabul edilir; Boolean('hayır') da true olurdu.
     elektrikli: alanlar.elektrikli === true,
     sistem: alanlar.sistem,
+    // Kayıt anında modelin önerdiği sistem (NHTSA değeri). Model yoksa,
+    // tahmin yapılamadıysa ya da geçersiz bir değer geldiyse null.
+    tahminSistem: gecerliSistemMi(alanlar.tahminSistem) ? alanlar.tahminSistem : null,
   }
 }
 

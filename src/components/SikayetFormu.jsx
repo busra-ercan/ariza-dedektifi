@@ -1,6 +1,12 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { YAYGIN_MARKALAR, elektrikliNedeni } from '../data/markalar.js'
-import { SISTEMLER } from '../data/sistemler.js'
+import { SISTEMLER, degereGoreBul } from '../data/sistemler.js'
+import {
+  baslangicSistemKaynagi,
+  gecerliSistem,
+  guvenliTahmin,
+  otomatikTahminYapilirMi,
+} from '../utils/tahmin.js'
 import ModelDurumu from './ModelDurumu.jsx'
 import {
   EN_ESKI_YIL,
@@ -21,11 +27,16 @@ const BOS_FORM = {
 
 // Tekrarlanan Tailwind sınıfları
 const ETIKET = 'block text-sm font-medium text-slate-700'
-const GIRDI =
-  'mt-1 block w-full rounded-md border bg-white px-3 py-2 text-sm shadow-sm ' +
+const GIRDI_TABAN =
+  'mt-1 block w-full rounded-md border px-3 py-2 text-sm shadow-sm ' +
   'focus:outline-none focus:ring-2 focus:ring-blue-500'
+const GIRDI = `${GIRDI_TABAN} bg-white`
 const HATA_YOK = 'border-slate-300'
 const HATA_VAR = 'border-red-500'
+
+// Yazma durduktan sonra tahmine kadar beklenen süre (ms): her tuşta
+// sistem alanı zıplamasın diye.
+const TAHMIN_GECIKMESI = 400
 
 /** Kayıttaki değerleri form alanlarına çevirir (yıl sayıdan metne, null → ''). */
 function kayittanForma(kayit) {
@@ -57,7 +68,8 @@ function elektrikliKaynaginiBul(alanlar) {
  *                     kayıt oluşturma/güncelleme useSikayetler'de yapılır
  *  onVazgec()      : düzenlemeden çıkış (Vazgeç butonu ya da Esc)
  *  baslangicMesaji : form açılırken gösterilecek mesaj (ör. "güncellendi")
- *  modelDurumu     : useModel() sonucu ({ asama, hata, tekrarDene }); yoksa gösterge çıkmaz
+ *  modelDurumu     : useModel() sonucu ({ asama, model, hata, tekrarDene });
+ *                    yoksa gösterge çıkmaz ve tahmin yapılmaz
  *
  * Düzenlenecek kayıt değişince form, App'teki `key` sayesinde baştan kurulur;
  * başlangıç değerleri useState'e bir kez verilir, useEffect ile kopyalanmaz.
@@ -82,9 +94,33 @@ export default function SikayetFormu({
   const metinRef = useRef(null)
   const kimlik = useId() // etiket–alan eşleşmesi için benzersiz önek
 
+  // --- Model tahmini ---
+  const model = modelDurumu?.model ?? null
+  // Sistem alanını kim belirliyor? 'model' (öneriyi izler) ya da 'kullanici'
+  const [sistemKaynagi, setSistemKaynagi] = useState(() => baslangicSistemKaynagi(duzenlenen))
+  // Tahminin yapıldığı metin. Yazarken gecikmeyle, butonla hemen güncellenir.
+  // Düzenlemede kayıt açılır açılmaz tahmin görünsün diye kaydın metniyle başlar.
+  const [tahminMetni, setTahminMetni] = useState(() => (duzenleme ? duzenlenen.metin : ''))
+  // Tahmin state'te tutulmaz; model ve metinden hesaplanır (~1 ms).
+  const tahmin = useMemo(() => guvenliTahmin(model, tahminMetni), [model, tahminMetni])
+  // Sistem alanının değeri de hesaplanır: kullanıcı seçmediyse modelin önerisi.
+  // Öneriyi state'e kopyalayan bir useEffect gerekmez.
+  const sistem = gecerliSistem({ kaynak: sistemKaynagi, secilen: alanlar.sistem, oneri: tahmin?.sistem })
+  const modelOnerisiKullaniliyor = tahmin !== null && sistemKaynagi === 'model' && sistem === tahmin.sistem
+
+  // Yazma durunca tahmin metnini güncelle. Metin kısaysa öneri temizlenir:
+  // ekrandaki öneri her zaman ekrandaki metne ait olsun.
+  useEffect(() => {
+    const metin = alanlar.metin
+    const zamanlayici = setTimeout(() => {
+      setTahminMetni(otomatikTahminYapilirMi(metin) ? metin : '')
+    }, TAHMIN_GECIKMESI)
+    return () => clearTimeout(zamanlayici) // her tuşta önceki bekleme iptal
+  }, [alanlar.metin])
+
   // Hatalar state'te tutulmaz, her render'da alanlardan hesaplanır:
   // kullanıcı hatayı düzelttiği anda mesaj kendiliğinden kaybolur.
-  const hatalar = denendi ? formuDogrula(alanlar) : {}
+  const hatalar = denendi ? formuDogrula({ ...alanlar, sistem }) : {}
   const turkceUyarisi = turkceKarakterVarMi(alanlar.metin)
   const metinUzunlugu = alanlar.metin.trim().length
   const otomatikNeden =
@@ -113,21 +149,61 @@ export default function SikayetFormu({
     setElektrikliKaynagi('kullanici')
   }
 
+  // Kullanıcı listeden seçerse karar artık onundur
+  function sistemSec(deger) {
+    alanDegistir('sistem', deger)
+    setSistemKaynagi('kullanici')
+  }
+
+  // Alanı modele geri ver. Kullanıcının eski seçimi de silinir; yoksa
+  // öneri sonradan kaybolursa (metin silinirse) eski seçim geri gelirdi.
+  function modeleBirak() {
+    setAlanlar((onceki) => ({ ...onceki, sistem: '' }))
+    setSistemKaynagi('model')
+  }
+
+  // "Uygula": kullanıcı seçiminden modelin önerisine dön
+  function oneriyiUygula() {
+    modeleBirak()
+  }
+
+  // "Sistemi tahmin et": beklemeden, her uzunlukta tahmin; alanı modele bırakır
+  function hemenTahminEt() {
+    setTahminMetni(alanlar.metin)
+    modeleBirak()
+  }
+
   function gonder(olay) {
     olay.preventDefault()
-    const bulunanHatalar = formuDogrula(alanlar)
+    // Tahmin kaydet anında son metinle yeniden yapılır (gecikmeli tahmin
+    // beklenmez). Model yoksa: metin değişmediyse kayıttaki tahmin korunur.
+    const sonTahmin = guvenliTahmin(model, alanlar.metin)
+    const metinAyni = duzenleme && alanlar.metin === duzenlenen.metin
+    const kayit = {
+      ...alanlar,
+      sistem: gecerliSistem({ kaynak: sistemKaynagi, secilen: alanlar.sistem, oneri: sonTahmin?.sistem }),
+      tahminSistem: sonTahmin
+        ? sonTahmin.sistem
+        : metinAyni
+          ? (duzenlenen.tahminSistem ?? null)
+          : null,
+    }
+    const bulunanHatalar = formuDogrula(kayit)
     const ilkHatali = Object.keys(bulunanHatalar)[0]
     if (ilkHatali) {
+      setTahminMetni(alanlar.metin) // ekrandaki öneri de son metne yetişsin
       setDenendi(true)
       // Erişilebilirlik: klavye/ekran okuyucu kullanıcısı ilk hataya taşınır
       document.getElementById(`${kimlik}-${ilkHatali}`)?.focus()
       return
     }
-    onKaydet(alanlar)
+    onKaydet(kayit)
     if (duzenleme) return // App düzenlemeyi kapatır; form boş hâliyle yeniden kurulur
     setAlanlar(BOS_FORM)
     setDenendi(false)
     setElektrikliKaynagi('varsayilan')
+    setSistemKaynagi('model')
+    setTahminMetni('')
     setBasariMesaji('Şikayet kaydedildi.')
     metinRef.current?.focus() // art arda kayıt girmeyi hızlandırır
   }
@@ -309,14 +385,25 @@ export default function SikayetFormu({
           )}
         </fieldset>
         <div className="sm:col-span-2">
-          <label htmlFor={`${kimlik}-sistem`} className={ETIKET}>
-            Sistem <span className="text-red-600">*</span>
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor={`${kimlik}-sistem`} className={ETIKET}>
+              Sistem <span className="text-red-600">*</span>
+            </label>
+            <button
+              type="button"
+              onClick={hemenTahminEt}
+              disabled={!model || metinUzunlugu === 0}
+              title={!model ? 'Model hazır değil' : metinUzunlugu === 0 ? 'Önce şikayet metnini yazın' : undefined}
+              className="rounded px-1.5 py-0.5 text-xs font-medium text-blue-700 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent"
+            >
+              Sistemi tahmin et
+            </button>
+          </div>
           <select
             {...hataOzellikleri('sistem')}
-            value={alanlar.sistem}
-            onChange={(e) => alanDegistir('sistem', e.target.value)}
-            className={`${GIRDI} ${hatalar.sistem ? HATA_VAR : HATA_YOK}`}
+            value={sistem}
+            onChange={(e) => sistemSec(e.target.value)}
+            className={`${GIRDI_TABAN} ${modelOnerisiKullaniliyor ? 'bg-blue-50' : 'bg-white'} ${hatalar.sistem ? HATA_VAR : HATA_YOK}`}
           >
             <option value="">Sistem seçin…</option>
             {SISTEMLER.map((s) => (
@@ -325,6 +412,30 @@ export default function SikayetFormu({
               </option>
             ))}
           </select>
+          {/* aria-live: öneri değişince ekran okuyucular bildirir */}
+          <div aria-live="polite" className="mt-1 space-y-0.5 text-xs">
+            {modelOnerisiKullaniliyor && (
+              <p className="text-blue-700">Model önerdi. İsterseniz listeden değiştirin.</p>
+            )}
+            {tahmin && sistemKaynagi === 'kullanici' && sistem !== tahmin.sistem && (
+              <p className="text-slate-600">
+                Modelin önerisi: <strong>{degereGoreBul(tahmin.sistem).etiket}</strong>
+                {' · '}
+                <button
+                  type="button"
+                  onClick={oneriyiUygula}
+                  className="font-medium text-blue-700 underline hover:text-blue-800"
+                >
+                  Uygula
+                </button>
+              </p>
+            )}
+            {tahmin && turkceUyarisi && (
+              <p className="text-amber-700">
+                Metin Türkçe görünüyor; model İngilizce metinlerle eğitildiği için öneri güvenilir değil.
+              </p>
+            )}
+          </div>
           {hataMesaji('sistem')}
         </div>
       </div>

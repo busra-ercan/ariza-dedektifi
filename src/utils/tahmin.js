@@ -75,3 +75,44 @@ const skorBicimi = new Intl.NumberFormat('tr-TR', {
 export function skorYaz(skor) {
   return skorBicimi.format(skor)
 }
+
+// ---------------------------------------------------------------------------
+// Formdaki sistem alanını kimin belirlediği
+//  'model'    : kullanıcı seçmedi; alan modelin önerisini izler
+//  'kullanici': kullanıcı listeden seçti; model artık dokunmaz
+// ---------------------------------------------------------------------------
+
+/**
+ * Formun kullanacağı sistem değeri.
+ * Model izleniyorsa öneri kullanılır; öneri yoksa (model yüklenmedi, metin
+ * kısa) eldeki değer korunur. Böylece düzenlenen kaydın sistemi, model
+ * yüklenemese bile kaybolmaz.
+ */
+export function gecerliSistem({ kaynak, secilen, oneri }) {
+  if (kaynak === 'kullanici') return secilen
+  return oneri ?? secilen
+}
+
+/**
+ * Düzenlemeye açılan kaydın sistem kaynağı. Kayıttaki sistem modelin
+ * önerisiyle aynıysa model izlemeye devam eder; farklıysa ya da kayıtta
+ * tahmin yoksa (eski kayıtlar, örnekler) kullanıcının seçimi korunur.
+ */
+export function baslangicSistemKaynagi(kayit) {
+  if (!kayit) return 'model'
+  return kayit.tahminSistem && kayit.tahminSistem === kayit.sistem ? 'model' : 'kullanici'
+}
+
+/**
+ * Kaydet anında tahmin sonucu; model yoksa ya da tahmin hata verirse null.
+ * Yazarken yapılan gecikmeli tahmin beklenmez: kullanıcı yazıp hemen
+ * kaydederse bile kayda son metnin tahmini girer.
+ */
+export function guvenliTahmin(model, metin) {
+  try {
+    return sistemiTahminEt(model, metin)
+  } catch (hata) {
+    console.error('Tahmin yapılamadı:', hata)
+    return null
+  }
+}
