@@ -7,18 +7,17 @@ import {
   guvenliTahmin,
   otomatikTahminYapilirMi,
 } from '../utils/tahmin.js'
+import { useCeviri } from '../hooks/useCeviri.js'
+import { dilTespitEt } from '../utils/ceviri.js'
+import { TESPIT_EN_AZ, modelMetni, otomatikDil, tespittenDil } from '../utils/dil.js'
+import { EN_ESKI_YIL, METIN_EN_AZ, enYeniYil, formuDogrula } from '../utils/dogrulama.js'
+import DilVeCeviri from './DilVeCeviri.jsx'
 import ModelDurumu from './ModelDurumu.jsx'
 import TahminPaneli from './TahminPaneli.jsx'
-import {
-  EN_ESKI_YIL,
-  METIN_EN_AZ,
-  enYeniYil,
-  formuDogrula,
-  turkceKarakterVarMi,
-} from '../utils/dogrulama.js'
 
 const BOS_FORM = {
   metin: '',
+  metinIngilizce: '', // Türkçe metnin İngilizcesi (çeviri kutusu)
   marka: '',
   model: '',
   modelYili: '',
@@ -43,6 +42,7 @@ const TAHMIN_GECIKMESI = 400
 function kayittanForma(kayit) {
   return {
     metin: kayit.metin ?? '',
+    metinIngilizce: kayit.metinIngilizce ?? '', // eski kayıtlarda yok
     marka: kayit.marka ?? '',
     model: kayit.model ?? '',
     modelYili: kayit.modelYili == null ? '' : String(kayit.modelYili),
@@ -95,13 +95,49 @@ export default function SikayetFormu({
   const metinRef = useRef(null)
   const kimlik = useId() // etiket–alan eşleşmesi için benzersiz önek
 
+  // --- Dil ve çeviri ---
+  // Elle seçim: { dil, kaynak: 'elle' | 'kayit' } ya da null (otomatik).
+  // Düzenlenen Türkçe kayıt kayıttaki dille açılır; yoksa bir yazım düzeltmesi
+  // dili sessizce değiştirip çeviriyi düşürebilirdi.
+  const [dilSecimi, setDilSecimi] = useState(() =>
+    duzenlenen?.dil === 'tr' ? { dil: 'tr', kaynak: 'kayit' } : null,
+  )
+  // Language Detector sonucu ({ metin, dil }); API yoksa dil null olur
+  const [tespit, setTespit] = useState(null)
+  const dil = dilSecimi?.dil ?? otomatikDil(alanlar.metin, tespit?.dil ?? null)
+  const dilKaynagi = dilSecimi?.kaynak ?? 'otomatik'
+  const ceviri = useCeviri()
+  // Çevirinin yapıldığı orijinal metin: sonradan değişirse "Yeniden çevir" uyarısı
+  const [cevrilenMetin, setCevrilenMetin] = useState(() =>
+    duzenleme && duzenlenen.metinIngilizce ? duzenlenen.metin : null,
+  )
+  // Model, Türkçe metinde çeviri varsa çeviriyi kullanır
+  const modelGirdisi = modelMetni({ dil, metin: alanlar.metin, metinIngilizce: alanlar.metinIngilizce })
+
+  // Yazma durunca dili tespit et (API varsa). Kısa metinde tespit güvenilir
+  // olmadığı için yapılmaz; otomatikDil() o zaman karakter kuralını kullanır.
+  useEffect(() => {
+    const metin = alanlar.metin
+    if (metin.trim().length < TESPIT_EN_AZ) return undefined
+    let gecersiz = false
+    const zamanlayici = setTimeout(async () => {
+      const sonuc = await dilTespitEt(metin)
+      if (!gecersiz) setTespit({ metin, dil: tespittenDil(sonuc) })
+    }, TAHMIN_GECIKMESI)
+    return () => {
+      gecersiz = true
+      clearTimeout(zamanlayici)
+    }
+  }, [alanlar.metin])
+
   // --- Model tahmini ---
   const model = modelDurumu?.model ?? null
   // Sistem alanını kim belirliyor? 'model' (öneriyi izler) ya da 'kullanici'
   const [sistemKaynagi, setSistemKaynagi] = useState(() => baslangicSistemKaynagi(duzenlenen))
-  // Tahminin yapıldığı metin. Yazarken gecikmeyle, butonla hemen güncellenir.
-  // Düzenlemede kayıt açılır açılmaz tahmin görünsün diye kaydın metniyle başlar.
-  const [tahminMetni, setTahminMetni] = useState(() => (duzenleme ? duzenlenen.metin : ''))
+  // Tahminin yapıldığı metin (modelin girdisi). Yazarken gecikmeyle, butonla
+  // hemen güncellenir. Düzenlemede kayıt açılır açılmaz tahmin görünsün diye
+  // kaydın model metniyle başlar.
+  const [tahminMetni, setTahminMetni] = useState(() => (duzenleme ? modelMetni(duzenlenen) : ''))
   // Tahmin state'te tutulmaz; model ve metinden hesaplanır (~1 ms).
   const tahmin = useMemo(() => guvenliTahmin(model, tahminMetni), [model, tahminMetni])
   // Sistem alanının değeri de hesaplanır: kullanıcı seçmediyse modelin önerisi.
@@ -112,17 +148,18 @@ export default function SikayetFormu({
   // Yazma durunca tahmin metnini güncelle. Metin kısaysa öneri temizlenir:
   // ekrandaki öneri her zaman ekrandaki metne ait olsun.
   useEffect(() => {
-    const metin = alanlar.metin
+    const metin = modelGirdisi
     const zamanlayici = setTimeout(() => {
       setTahminMetni(otomatikTahminYapilirMi(metin) ? metin : '')
     }, TAHMIN_GECIKMESI)
     return () => clearTimeout(zamanlayici) // her tuşta önceki bekleme iptal
-  }, [alanlar.metin])
+  }, [modelGirdisi])
 
   // Hatalar state'te tutulmaz, her render'da alanlardan hesaplanır:
   // kullanıcı hatayı düzelttiği anda mesaj kendiliğinden kaybolur.
   const hatalar = denendi ? formuDogrula({ ...alanlar, sistem }) : {}
-  const turkceUyarisi = turkceKarakterVarMi(alanlar.metin)
+  // Türkçe metin çevirisiz kullanılıyorsa öneri güvenilir değil
+  const cevirisizTurkce = dil === 'tr' && modelGirdisi === alanlar.metin
   const metinUzunlugu = alanlar.metin.trim().length
   const otomatikNeden =
     elektrikliKaynagi === 'otomatik' ? elektrikliNedeni(alanlar.marka, alanlar.model) : null
@@ -170,18 +207,36 @@ export default function SikayetFormu({
 
   // "Sistemi tahmin et": beklemeden, her uzunlukta tahmin; alanı modele bırakır
   function hemenTahminEt() {
-    setTahminMetni(alanlar.metin)
+    setTahminMetni(modelGirdisi)
     modeleBirak()
+  }
+
+  function dilSec(yeniDil) {
+    setDilSecimi(yeniDil ? { dil: yeniDil, kaynak: 'elle' } : null)
+  }
+
+  // "İngilizceye çevir" / "Yeniden çevir". Çevrilen metin saklanır ki orijinal
+  // sonradan değişirse uyarı çıksın. Otomatik yeniden çevrilmez: kullanıcının
+  // çeviride yaptığı düzeltmeler silinmesin.
+  async function ingilizceyeCevir() {
+    const kaynakMetin = alanlar.metin
+    const sonuc = await ceviri.cevir(kaynakMetin)
+    if (sonuc === null) return
+    setAlanlar((onceki) => ({ ...onceki, metinIngilizce: sonuc }))
+    setCevrilenMetin(kaynakMetin)
   }
 
   function gonder(olay) {
     olay.preventDefault()
     // Tahmin kaydet anında son metinle yeniden yapılır (gecikmeli tahmin
     // beklenmez). Model yoksa: metin değişmediyse kayıttaki tahmin korunur.
-    const sonTahmin = guvenliTahmin(model, alanlar.metin)
-    const metinAyni = duzenleme && alanlar.metin === duzenlenen.metin
+    const sonTahmin = guvenliTahmin(model, modelGirdisi)
+    const metinAyni = duzenleme && modelGirdisi === modelMetni(duzenlenen)
     const kayit = {
       ...alanlar,
+      dil,
+      // Çeviri yalnızca Türkçe metinde saklanır; elle İngilizce işaretlendiyse atılır
+      metinIngilizce: dil === 'tr' && alanlar.metinIngilizce.trim() ? alanlar.metinIngilizce : null,
       sistem: gecerliSistem({ kaynak: sistemKaynagi, secilen: alanlar.sistem, oneri: sonTahmin?.sistem }),
       tahminSistem: sonTahmin
         ? sonTahmin.sistem
@@ -192,7 +247,7 @@ export default function SikayetFormu({
     const bulunanHatalar = formuDogrula(kayit)
     const ilkHatali = Object.keys(bulunanHatalar)[0]
     if (ilkHatali) {
-      setTahminMetni(alanlar.metin) // ekrandaki öneri de son metne yetişsin
+      setTahminMetni(modelGirdisi) // ekrandaki öneri de son metne yetişsin
       setDenendi(true)
       // Erişilebilirlik: klavye/ekran okuyucu kullanıcısı ilk hataya taşınır
       document.getElementById(`${kimlik}-${ilkHatali}`)?.focus()
@@ -205,6 +260,9 @@ export default function SikayetFormu({
     setElektrikliKaynagi('varsayilan')
     setSistemKaynagi('model')
     setTahminMetni('')
+    setDilSecimi(null)
+    setTespit(null)
+    setCevrilenMetin(null)
     setBasariMesaji('Şikayet kaydedildi.')
     metinRef.current?.focus() // art arda kayıt girmeyi hızlandırır
   }
@@ -265,7 +323,8 @@ export default function SikayetFormu({
       {/* Şikayet metni */}
       <div>
         <label htmlFor={`${kimlik}-metin`} className={ETIKET}>
-          Şikayet metni (İngilizce) <span className="text-red-600">*</span>
+          Şikayet metni <span className="text-red-600">*</span>
+          <span className="ml-1 font-normal text-slate-500">(İngilizce; Türkçe yazarsanız çevirebilirsiniz)</span>
         </label>
         <textarea
           ref={metinRef}
@@ -273,25 +332,29 @@ export default function SikayetFormu({
           autoFocus={duzenleme}
           {...hataOzellikleri('metin')}
           rows={4}
-          lang="en"
+          lang={dil}
           value={alanlar.metin}
           onChange={(e) => alanDegistir('metin', e.target.value)}
           placeholder="e.g. While driving at 40 mph the engine stalled and the check engine light came on."
           className={`${GIRDI} ${hatalar.metin ? HATA_VAR : HATA_YOK}`}
         />
-        <div className="mt-1 flex justify-between gap-4 text-xs text-slate-500">
-          <span>
-            {turkceUyarisi && (
-              <span className="text-amber-700">
-                Metinde Türkçe karakter var. Model İngilizce metinlerle eğitildi.
-              </span>
-            )}
-          </span>
+        <div className="mt-1 flex justify-end text-xs text-slate-500">
           <span className={metinUzunlugu < METIN_EN_AZ ? '' : 'text-green-700'}>
             {metinUzunlugu} / en az {METIN_EN_AZ} karakter
           </span>
         </div>
         {hataMesaji('metin')}
+        <DilVeCeviri
+          dil={dil}
+          dilKaynagi={dilKaynagi}
+          onDilSec={dilSec}
+          metin={alanlar.metin}
+          metinIngilizce={alanlar.metinIngilizce}
+          onIngilizceDegistir={(deger) => alanDegistir('metinIngilizce', deger)}
+          cevrilenMetin={cevrilenMetin}
+          ceviri={ceviri}
+          onCevir={ingilizceyeCevir}
+        />
       </div>
 
       {/* Marka, model, yıl */}
@@ -431,9 +494,9 @@ export default function SikayetFormu({
                 </button>
               </p>
             )}
-            {tahmin && turkceUyarisi && (
+            {tahmin && cevirisizTurkce && (
               <p className="text-amber-700">
-                Metin Türkçe görünüyor; model İngilizce metinlerle eğitildiği için öneri güvenilir değil.
+                Metin Türkçe; model İngilizce metinlerle eğitildiği için çevirisiz öneri güvenilir değil.
               </p>
             )}
           </div>

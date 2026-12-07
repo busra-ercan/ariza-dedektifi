@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node model_donusumu/dogrula.mjs && node tests/form_tahmin.test.mjs && node tests/tahmin_paneli.test.mjs && node tests/uctan_uca.test.mjs",
+    "test": "node model_donusumu/dogrula.mjs && node tests/form_tahmin.test.mjs && node tests/tahmin_paneli.test.mjs && node tests/uctan_uca.test.mjs && node tests/ceviri.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

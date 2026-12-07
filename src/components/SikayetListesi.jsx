@@ -217,6 +217,10 @@ export default function SikayetListesi({
                 const otomatikAcik = uzun && araliklar.some(([, son]) => son > kesim)
                 const acik = otomatikAcik !== acikMetinler.has(k.id)
                 const modelOnerisi = degistirilenOneri(k) // "model: Motor" işareti için
+                const metinDili = k.dil === 'tr' ? 'tr' : 'en' // eski kayıtlar İngilizce
+                // Arama yalnızca İngilizce çeviride eşleştiyse orijinalde vurgu olmaz; not düşülür
+                const ceviridenEslesti =
+                  kelimeler.length > 0 && araliklar.length === 0 && Boolean(k.metinIngilizce)
                 const parcalar = vurguParcalari(k.metin, araliklar, uzun && !acik ? kesim : k.metin.length)
 
                 return (
@@ -231,11 +235,19 @@ export default function SikayetListesi({
                           örnek
                         </span>
                       )}
+                      {metinDili === 'tr' && (
+                        <span
+                          title={k.metinIngilizce ? 'Türkçe şikayet; model İngilizce çevirisini kullandı' : 'Türkçe şikayet; çevirisi yok'}
+                          className="mr-2 rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-red-700"
+                        >
+                          TR
+                        </span>
+                      )}
                       {uzun ? (
                         // Uzun metin tıklanabilir: buton olduğu için klavyeyle de açılır
                         <button
                           type="button"
-                          lang="en"
+                          lang={metinDili}
                           onClick={() => metniAcKapa(k.id)}
                           aria-expanded={acik}
                           title={acik ? 'Kısalt' : 'Tamamını göster'}
@@ -248,9 +260,12 @@ export default function SikayetListesi({
                           </span>
                         </button>
                       ) : (
-                        <span lang="en" className="text-slate-800">
+                        <span lang={metinDili} className="text-slate-800">
                           {vurguluMetin(parcalar)}
                         </span>
+                      )}
+                      {ceviridenEslesti && (
+                        <span className="ml-1 text-xs text-slate-500">(İngilizce çeviride eşleşti)</span>
                       )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-slate-700">{aracBilgisi(k)}</td>

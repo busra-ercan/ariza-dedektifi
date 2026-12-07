@@ -29,6 +29,21 @@ LocalStorage'da saklanır.
 - Kayıtta modelin önerisi (`tahminSistem`) saklanır; kullanıcı öneriyi
   değiştirdiyse tabloda "model: Frenler" gibi bir işaret görünür
 
+## Türkçe şikayetler
+
+- Metnin dili otomatik algılanır: tarayıcıda Language Detector API varsa o
+  kullanılır (Türkçe karaktersiz yazılmış metni de yakalar), yoksa Türkçe
+  karakter kuralı. Dil her durumda elle seçilebilir.
+- Türkçe metinde "İngilizceye çevir": Chrome Translator API ile cihaz
+  içinde çeviri (metin hiçbir sunucuya gönderilmez). Dil paketi ilk
+  kullanımda iner, ilerlemesi gösterilir. Çeviri düzenlenebilir kutuda
+  görünür ve model bu metinle tahmin yapar.
+- Bu API'ler yalnızca masaüstü Chrome/Edge 138+'da vardır. Diğer
+  tarayıcılarda (Safari, Firefox, mobil) buton gizlenir ve not gösterilir;
+  Türkçe kayıt yine yapılabilir.
+- Tabloda Türkçe kayıtlar "TR" etiketiyle görünür; metinde arama İngilizce
+  çeviride de arar.
+
 ## Teknolojiler
 
 - React + Vite (düz JavaScript)
@@ -52,7 +67,7 @@ npm run preview  # derlemeyi yerelde önizleme
 npm test
 ```
 
-Sırayla çalışan dört test; biri başarısız olursa komut hata koduyla biter.
+Sırayla çalışan beş test; biri başarısız olursa komut hata koduyla biter.
 
 | Dosya | Ne test ediyor |
 |---|---|
@@ -60,6 +75,7 @@ Sırayla çalışan dört test; biri başarısız olursa komut hata koduyla bite
 | `tests/form_tahmin.test.mjs` | Formda tahmin: 400 ms gecikme, 20 karakter sınırı, kullanıcı seçimi ve "Uygula", beklemeden kaydetme, düzenleme, model yokken elle çalışma, Türkçe uyarısı (18 kontrol) |
 | `tests/tahmin_paneli.test.mjs` | Tahmin paneli: en olası 3 sistem, çubuk genişlikleri, destekleyen kelimeler, "(seçili)" işareti (8 kontrol) |
 | `tests/uctan_uca.test.mjs` | Tüm uygulama: model yükleme, kayıt, LocalStorage, tablodaki "model: …" işareti, düzenleme (8 kontrol) |
+| `tests/ceviri.test.mjs` | Dil tespiti ve çeviri (sahte Translator/LanguageDetector ile): API yokken not, elle dil seçimi, indirme ilerlemesi, çeviriyle tahmin, "Yeniden çevir", hata durumu, kayıt alanları, TR etiketi ve çeviride arama (26 kontrol) |
 
 Arayüz testleri tarayıcı yerine [jsdom](https://github.com/jsdom/jsdom) ile
 Node içinde çalışır; bileşenler Vite ile derlenir ve gerçek model dosyaları
@@ -71,9 +87,11 @@ kullanılır. Ortak kurulum `tests/ortam.mjs` içindedir. Testler derlemeye
 ```
 src/
 ├── components/   OzetKartlari, SikayetFormu, SikayetListesi, SistemRozeti,
-│                 ModelDurumu, TahminPaneli
-├── hooks/        useSikayetler (kayıtlar + LocalStorage), useModel (model yükleme)
-├── utils/        storage, dogrulama, filtre, istatistik, model, tahmin
+│                 ModelDurumu, TahminPaneli, DilVeCeviri
+├── hooks/        useSikayetler (kayıtlar + LocalStorage), useModel (model yükleme),
+│                 useCeviri (Türkçe → İngilizce çeviri)
+├── utils/        storage, dogrulama, filtre, istatistik, model, tahmin,
+│                 dil (dil kararı), ceviri (Chrome Translator / LanguageDetector)
 └── data/         sistemler, markalar, ornekSikayetler
 tests/            Arayüz ve uçtan uca testler (npm test)
 public/model/     Eğitilmiş TF-IDF + Linear SVM modeli (model.json + model.bin)
@@ -91,6 +109,8 @@ model_donusumu/   Modelin Python'dan JavaScript'e aktarılması ve doğrulaması
   elektrikli: false,
   sistem: "ENGINE",                // NHTSA değeri; ekranda "Motor"
   tahminSistem: "SERVICE BRAKES",  // kayıt anında modelin önerisi ya da null
+  dil: "en",                       // "tr" ya da "en"; eski kayıtlarda yok → "en"
+  metinIngilizce: null,            // Türkçe metnin İngilizcesi ya da null
   kaynak: "kullanici",             // ya da "ornek"
   olusturmaTarihi: "…", guncellemeTarihi: "…"
 }
@@ -105,7 +125,5 @@ LocalStorage anahtarı: `ariza-dedektifi:sikayetler:v1`
 
 ## Yol haritası
 
-- Türkçe şikayetler için Chrome Translator API ile çeviri paneli
-  (bkz. `AI_KULLANIMI.md` → Plan notu).
 - Model için güven eşiği: Ödev 2 test kümesinden hesaplanacak
   (bkz. `AI_KULLANIMI.md` → Açık konu).

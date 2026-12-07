@@ -659,6 +659,82 @@ kayıt da bulunduğu için yanlış satırı seçti ve test başarısız oldu. S
 uygulamada değil testteydi; teste örneklerde geçmeyen kendine özgü bir metin
 verildi. Sonuç: `npm test` başarılı (sınıf farkı 0; 18/18, 8/8, 8/8).
 
+**Kabul ettiklerim:** Adımın tamamı.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım B — Türkçe çeviri paneli ve dil tespiti
+
+**İstem:** Chrome Translator API ile Türkçe → İngilizce çeviri (önce
+`Translator.availability()` ile tr→en desteği kontrolü); Türkçe metinde
+"İngilizceye çevir" butonu; çeviri orijinalin altında düzenlenebilir kutuda
+ve model çeviriyle tahmin yapsın; kayda `dil` ve `metinIngilizce`; eski
+kayıtlar İngilizce sayılsın; API yoksa buton gizlenip not çıksın; dil paketi
+inerken ilerleme göstergesi. Koddan önce plan istedim.
+
+**Öneri (plan):**
+- Yapay zekâ Chrome belgelerini okudu (Mayıs 2025 tarihli; değişmiş
+  olabileceği belirtildi): API yalnızca masaüstü Chrome/Edge 138+;
+  `availability()` dört değer döndürüyor; gizlilik nedeniyle ilk kullanıma
+  kadar her dil çifti "downloadable" görünüyor; indirme gerekiyorsa
+  `create()` kullanıcı etkileşimi istiyor (bu yüzden yalnızca butona
+  basınca çağrılıyor); çeviri cihaz içinde yapılıyor.
+- Dil kararı için Türkçe karakter kuralı, tabloda TR etiketi, aramanın
+  çeviride de araması, çevirisiz Türkçe kaydın engellenmemesi önerildi.
+
+**Kararlarım:**
+1. Çevirisiz Türkçe kayıt yapılabilsin (veri girişi engellenmesin).
+2. Tabloda "TR" etiketi olsun, arama İngilizce çeviride de arasın.
+
+**Değiştirdiklerim:**
+3. **Dil tespiti yalnızca Türkçe karakter kuralına bırakılmadı.** Yapay
+   zekâ "Türkçe karakter içermeyen Türkçe metin nadirdir" diyerek karakter
+   kuralını önerdi. Bunu kabul etmedim. Gerekçem: Türkiye'de birçok kişi
+   telefonda ya da İngilizce klavyede "fren pedali bosa dustu" gibi Türkçe
+   karakter kullanmadan yazar; karakter kuralı bu metinleri İngilizce sayar,
+   çeviri butonu çıkmaz ve model Türkçe metinle güvenilmez tahmin yapar.
+   Kararım: Language Detector API varsa (Translator ile aynı Chrome
+   sürümlerinde) o kullanılsın, yoksa karakter kuralına dönülsün; ayrıca
+   her durumda kullanıcı dili elle seçebilsin.
+
+**Yapılanlar:**
+- `src/utils/ceviri.js`: Chrome API sarmalayıcıları. `ceviriDestegi()`
+  (tr→en `availability()`), `cevirmenGetir()` (çevirmen bir kez oluşturulup
+  yeniden kullanılıyor; indirme ilerlemesi bildiriliyor), `dilTespitEt()`
+  (LanguageDetector; yoksa ya da hata olursa null). Her çağrı hata
+  yakalamayla sarıldı.
+- `src/utils/dil.js`: `otomatikDil()` (metin 20+ karakterse ve dedektör
+  sonucu varsa o, yoksa karakter kuralı), `tespittenDil()` (güven 0,5'in
+  altındaysa sonuç yok sayılır), `modelMetni()` (Türkçe metinde çeviri
+  varsa model onu kullanır).
+- `src/hooks/useCeviri.js`: destek durumu, indirme ilerlemesi, çeviri ve
+  anlaşılır hata mesajları.
+- `src/components/DilVeCeviri.jsx`: metnin altında "Metin dili: Türkçe
+  (otomatik) · Metin İngilizce" satırı; elle seçimde "Otomatik algıla";
+  "İngilizceye çevir", ilerleme çubuğu, düzenlenebilir "İngilizce metin
+  (model bunu kullanır)" kutusu, orijinal değişince "Yeniden çevir" uyarısı
+  (otomatik yeniden çevrilmez; kullanıcının düzeltmeleri silinmesin); API
+  yoksa istenen not.
+- Form: model ve kaydetme anındaki tahmin `modelMetni()` ile; kayda `dil`
+  ve `metinIngilizce`; düzenlenen Türkçe kayıt kayıttaki dille açılıyor
+  ("kayıttan"), yoksa bir yazım düzeltmesi dili sessizce değiştirip
+  çeviriyi düşürebilirdi.
+- `alanlariTemizle()`: `dil` yalnızca "tr"/"en" (yoksa "en");
+  `metinIngilizce` yalnızca Türkçe metinde. LocalStorage anahtarı v1 kaldı.
+- Tablo: "TR" etiketi; arama İngilizce çeviride de arıyor, yalnızca
+  çeviride eşleşirse "(İngilizce çeviride eşleşti)" notu.
+- `tests/ceviri.test.mjs` (26 kontrol, sahte Translator/LanguageDetector
+  ile) `npm test`'e eklendi; tüm testler geçti.
+
+**Bilinen sınırlar:**
+- Gerçek Chrome'da dil paketinin inmesi, çeviri kalitesi ve dedektörün
+  "fren pedali bosa dustu" gibi metinleri gerçekten Türkçe algılayıp
+  algılamadığı testlerde değil, tarayıcıda denenmeli.
+- Dedektör güven eşiği (0,5) belgelerin "güven düşükse bilinmiyor deyin"
+  önerisine dayanıyor; Türkçe şikayetlerle kalibre edilmedi.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
-**Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
+**Değiştirdiklerim (uygulama sonrası):** _(onaydan sonra doldurulacak)_

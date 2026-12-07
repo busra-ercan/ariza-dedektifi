@@ -12,13 +12,14 @@ export function aramaKelimeleri(sorgu) {
  * Kayıtları süzer.
  *  sistem    : '' ise tüm sistemler, yoksa yalnızca o sistem
  *  kelimeler : metinde HEPSİ geçmeli (sıra ve bitişiklik önemsiz);
- *              "engine stall" → "the engine suddenly stalled" ile eşleşir
+ *              "engine stall" → "the engine suddenly stalled" ile eşleşir.
+ *              Türkçe kayıtlarda İngilizce çeviride de aranır.
  */
 export function sikayetleriSuz(sikayetler, { sistem = '', kelimeler = [] }) {
   return sikayetler.filter((k) => {
     if (sistem && k.sistem !== sistem) return false
     if (kelimeler.length === 0) return true
-    const metin = k.metin.toLowerCase()
+    const metin = `${k.metin}\n${k.metinIngilizce ?? ''}`.toLowerCase()
     return kelimeler.every((kelime) => metin.includes(kelime))
   })
 }

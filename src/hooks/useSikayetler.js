@@ -12,8 +12,14 @@ import { sikayetleriOku, sikayetleriYaz } from '../utils/storage.js'
  */
 export function alanlariTemizle(alanlar) {
   const yil = alanlar.modelYili
+  // Dil: yalnızca 'tr' ya da 'en'; belirtilmemişse İngilizce (eski kayıtlar gibi)
+  const dil = alanlar.dil === 'tr' ? 'tr' : 'en'
+  const ingilizce = String(alanlar.metinIngilizce ?? '').trim()
   return {
     metin: String(alanlar.metin ?? '').trim(),
+    dil,
+    // Türkçe metnin İngilizcesi; İngilizce metinde ya da çeviri yoksa null
+    metinIngilizce: dil === 'tr' && ingilizce !== '' ? ingilizce : null,
     // NHTSA verisi gibi büyük harf: "Ford" ile "FORD" ayrı marka sayılmasın.
     // toLocaleUpperCase('tr') KULLANILMADI: "Kia" → "KİA" olurdu.
     marka: String(alanlar.marka ?? '').trim().toUpperCase(),
