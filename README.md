@@ -57,6 +57,22 @@ uygulaması. Sunucu yoktur; veriler tarayıcıdaki LocalStorage'da saklanır.
 - Tailwind CSS v4 (`@tailwindcss/vite`)
 - Netlify (yayın klasörü: `dist`)
 
+## Yapay zeka kullanımı
+
+- **Araç:** Claude Code (VS Code içinde). Modelin Python'dan JavaScript'e
+  aktarılması ve doğrulaması da Claude ile yapıldı.
+- **Aşamalar:** planlama, bileşen/hook üretimi, test, hata ayıklama, dokümantasyon.
+- **Çalışma yöntemi:** Her adımda önce plan istedim, onaydan sonra kod
+  yazıldı; her adımı tarayıcıda deneyip commit'i kendim attım.
+- **Benim kararlarım ve düzelttiklerim:**
+  - Model etiketlerinin Türkçe adlarla eşleştirilmesi
+  - `elektrikli_mi()` kurallarının Ödev 2'den aktarılması
+  - Veriden hesaplanmamış "en sık 20 marka" yerine "yaygın markalar"
+  - Düzenlenen örnek kaydın kaynağının korunması
+  - Türkçe karaktersiz yazılmış metinler için dil tespiti
+  - İddialı olmayan sayfa metinleri
+- **Ayrıntılı kayıt:** [AI_KULLANIMI.md](AI_KULLANIMI.md)
+
 ## Çalıştırma
 
 ```bash
