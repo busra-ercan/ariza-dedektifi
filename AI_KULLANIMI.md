@@ -134,6 +134,88 @@ commit mesajını önerecek.
   değiştiğinde yazılıyor, ek render olmuyor ve sayfa ilk açıldığında
   LocalStorage'a gereksiz yazma yapılmıyor.
 
+**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım 4 — Şikayet ekleme formu ve doğrulama
+
+**İstem:** "4. adıma geç."
+
+**Öneri / yapılanlar:**
+- `src/utils/dogrulama.js`: React'ten bağımsız doğrulama kuralları.
+  Metin zorunlu ve en az 20 karakter; model yılı boş olabilir, doluysa
+  4 haneli ve 1949–(bu yıl+1) arasında; sistem 10 değerden biri olmalı.
+  Türkçe karakter kontrolü kaydı engellemez, yalnızca uyarı verir
+  (model İngilizce metinlerle eğitildi).
+- `src/components/SikayetFormu.jsx`: metin, marka, model, model yılı,
+  elektrikli (Evet/Hayır, varsayılan Hayır) ve sistem alanları.
+  - Hatalar ilk "Kaydet" denemesinden sonra gösterilir ve state'te
+    tutulmaz, her render'da hesaplanır; hata düzeltilince mesaj kendiliğinden
+    kaybolur.
+  - Tarayıcının kendi doğrulaması kapatıldı (`noValidate`); tüm mesajlar
+    Türkçe ve tutarlı.
+  - Erişilebilirlik: her alanın etiketi var, hatalı alanlar `aria-invalid`
+    ile işaretli, kaydetme denemesinde ilk hatalı alana odaklanılır,
+    başarı mesajı ekran okuyuculara bildirilir.
+  - Kayıttan sonra form temizlenir ve imleç metin alanına döner.
+  - Model yılı `type="number"` yerine `inputMode="numeric"` metin alanı;
+    sayı alanı "e" gibi karakterleri kabul edip boş değer döndürebiliyor.
+- `App.jsx`: form hook'a bağlandı; LocalStorage'a yazılamazsa kırmızı
+  uyarı gösteriliyor. Tablo gelene kadar geçici olarak kayıt sayısı yazıyor.
+- Doğrulama 14 durumla test edildi; sayfa Vite üzerinden bir kez render
+  edilip LocalStorage'dan okuma ve 10 sistem seçeneği kontrol edildi.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
+
+### Adım 4 ek istekleri (commit öncesi)
+
+**İstem:** Marka alanı serbest metin yerine en sık 20 markadan oluşan bir
+öneri listesi olsun; Tesla gibi EV markaları seçilince "Elektrikli"
+otomatik işaretlensin (Ödev 2'deki `elektrikli_mi()` mantığından). Ayrıca
+tabloda uzun metinler 100 karakterde kısaltılsın, tıklayınca açılsın;
+Elektrik sistemi rozeti farklı bir ikonla öne çıksın.
+
+**Öneri / yapılanlar:**
+- `src/data/markalar.js`: `SIK_MARKALAR` (20 marka), `ELEKTRIKLI_MARKALAR`
+  (TESLA, RIVIAN, LUCID, POLESTAR, FISKER) ve `elektrikliMarkaMi()`.
+- Marka alanı `<datalist>` ile öneri listesi oldu. Listede olmayan marka
+  yazılabiliyor (NHTSA'da yüzlerce marka var; kapalı liste veri kaybettirir).
+- EV markası girilince "Elektrikli: Evet" otomatik seçiliyor ve altında
+  neden seçildiği yazıyor. Marka değiştirilirse otomatik seçim geri alınıyor;
+  kullanıcı Evet/Hayır'ı kendisi seçtiyse markaya bakılmıyor.
+- Yalnızca tamamen elektrikli markalar otomatik işaretleniyor; FORD gibi
+  karma markalarda markaya bakmak yetmiyor (model adı gerekir).
+- Tablo ve rozet istekleri 5. adıma alındı.
+
+**Açık konu:** 20 marka listesi Ödev 2 verisinden hesaplanmadı, genel
+bilgiye dayalı geçici bir liste. Ödev 2'deki gerçek marka sıklıkları ve
+`elektrikli_mi()` kodu ile güncellenecek.
+
+**Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
+
+**Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
+
+---
+
+## Plan notu — 2. aşama: Türkçe şikayetler için çeviri
+
+**İstem:** 2. aşamada Türkçe şikayetler için Chrome Translator API ile
+çeviri paneli eklenecek. Kayıt yapısı buna hazır tutulsun; şimdilik bir şey
+değiştirilmesin, sadece plan notu eklensin.
+
+**Plan:**
+- Kayda iki alan eklenecek: `dil` (`"tr"` / `"en"`) ve `metinIngilizce`
+  (Türkçe metnin çevirisi; İngilizce kayıtlarda boş).
+- Eklemeler geriye uyumlu: bu alanları olmayan eski kayıtlar `dil: "en"`
+  sayılır, model `metinIngilizce ?? metin` ile çalışır. Bu yüzden LocalStorage
+  anahtarını v2'ye taşımak gerekmeyecek.
+- Etkilenecek yerler: `alanlariTemizle()` (yeni alanlar), `formuDogrula()`
+  (Türkçe metne izin verilecek), formdaki Türkçe karakter uyarısı (çeviri
+  panelini açan tetikleyiciye dönüşebilir).
+- Chrome Translator API yalnızca destekleyen Chrome sürümlerinde var; API
+  yoksa panel gizlenmeli ve kullanıcı İngilizce metin girmeye yönlendirilmeli.
