@@ -16,8 +16,7 @@ uygulaması. Sunucu yoktur; veriler tarayıcıdaki LocalStorage'da saklanır.
 - Şikayet ekleme formu: İngilizce şikayet metni (zorunlu, en az 20 karakter),
   marka (yaygın markalar önerisiyle), model, model yılı, elektrikli araç mı,
   sistem (10 sistemden biri, zorunlu)
-- Elektrikli araç otomatik tespiti: Ödev 2'deki `elektrikli_mi()` kuralları
-  (EV markaları ve EV model adları)
+- Elektrikli araç otomatik tespiti: EV markaları ve EV model adları
 - Şikayet tablosu: sisteme göre renkli rozetler, uzun metinlerde ilk 100
   karakter (tıklayınca tamamı), düzenleme ve silme
 - Sisteme göre filtre ve metinde arama (eşleşmeler vurgulanır)
@@ -66,7 +65,6 @@ uygulaması. Sunucu yoktur; veriler tarayıcıdaki LocalStorage'da saklanır.
   yazıldı; her adımı tarayıcıda deneyip commit'i kendim attım.
 - **Benim kararlarım ve düzelttiklerim:**
   - Model etiketlerinin Türkçe adlarla eşleştirilmesi
-  - `elektrikli_mi()` kurallarının Ödev 2'den aktarılması
   - Veriden hesaplanmamış "en sık 20 marka" yerine "yaygın markalar"
   - Düzenlenen örnek kaydın kaynağının korunması
   - Türkçe karaktersiz yazılmış metinler için dil tespiti
