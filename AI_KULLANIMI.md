@@ -290,6 +290,37 @@ Elektrik sistemi rozeti farklı bir ikonla öne çıksın; örnek veri butonu.)
   zincirinin birlikte çalıştığını gösterir.
 - Tablo, örnekler ve sınır durumlarla render edilip kontrol edildi.
 
+**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım 6 — Sistem filtresi ve metinde arama
+
+**İstem:** "6. adıma geç."
+
+**Öneri / yapılanlar:**
+- `src/utils/filtre.js` (React'ten bağımsız, test edildi):
+  - `aramaKelimeleri()`: arama metnini küçük harfli kelimelere ayırır.
+  - `sikayetleriSuz()`: sisteme göre süzer; aranan kelimelerin HEPSİ
+    metinde geçmeli, sıra önemsiz. "engine stall" → "the engine suddenly
+    stalled" ile eşleşir. Kelime parçası da eşleşir ("brake" → "brakes").
+  - `sistemSayilari()`: filtre listesinde her sistemin yanında kayıt sayısı.
+  - `eslesmeAraliklari()` ve `vurguParcalari()`: eşleşen yerleri vurgulamak
+    için. Çakışan eşleşmeler birleştirilir.
+- Tabloya filtre çubuğu eklendi: arama kutusu, sistem listesi ("Motor (2)"
+  gibi sayılarla), filtre varken "Filtreleri temizle". Başlıkta "4 / 11"
+  biçiminde görünen/toplam sayı; sonuç yoksa ayrı bir mesaj.
+- Aranan kelimeler metinde sarı ile vurgulanıyor. Kelime metnin kısaltılmış
+  (ilk 100 karakter) kısmında görünmüyorsa satır kendiliğinden açılıyor;
+  kullanıcı yine tıklayarak kapatabiliyor.
+- Süzülmüş liste state'te tutulmuyor, her render'da hesaplanıyor. Filtreler
+  yalnızca tabloyu etkiliyor; özet kartları (8. adım) tüm kayıtları gösterecek.
+- Bilinen sınır: "İ" gibi küçük harfe çevrilince uzunluğu değişen
+  karakter içeren metinlerde arama çalışıyor ama vurgulama yapılmıyor
+  (yanlış yeri vurgulamamak için). İngilizce metinlerde bu durum olmaz.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
