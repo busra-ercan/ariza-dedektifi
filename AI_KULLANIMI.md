@@ -503,6 +503,34 @@ notu yok.
   denendi (başarılı yükleme ve tahmin, 404, JSON yerine HTML, kesik
   model.bin, ağ yok); hepsi beklenen sonucu verdi.
 
+**Kabul ettiklerim:** Adımın tamamı. Tarayıcıda "Model hazır" göründü.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım 2.2 — Tahmin yardımcıları (utils/tahmin.js)
+
+**İstem:** "2.2'ye geç."
+
+**Öneri / yapılanlar:**
+- `sistemiTahminEt(model, metin)`: `model.js`'deki `tahminEt()`'i çağırıp
+  sonucu uygulamanın biçimine çeviriyor: önerilen sistem (NHTSA değeri),
+  en olası 3 sistem (`deger`, `etiket`, ham `skor`, çubuk için `goreli`) ve
+  destekleyen terimler. Model yoksa, metin boşsa ya da metinden hiç özellik
+  çıkmadıysa `null` dönüyor.
+- Model sınıfı `etiketeGoreBul()` ile bulunamazsa açık hata veriyor; model
+  ile `sistemler.js` uyuşmazsa sessizce yanlış sistem yazılmasın diye.
+- `goreliSkorlar()`: çubuk uzunlukları 10 sistemin en düşük–en yüksek
+  skoruna göre (en yüksek 1, en düşük 0). Yalnızca ilk 3'e göre ölçeklense
+  üçüncü sistem hep sıfır görünürdü. Olasılık değildir.
+- `skorYaz()`: ham skoru işaretli Türkçe biçimde yazıyor ("+1,88").
+- `otomatikTahminYapilirMi()`: kararım gereği 20 karakter (formdaki en az
+  uzunluk sabiti `METIN_EN_AZ` kullanıldı, iki kural ayrışmasın diye).
+- Test (gerçek modelle): 10 örnek metnin hepsinde öneri beklenen sistem,
+  ilk çubuk tam, sıralama azalan; sarmalayıcı ham model sonucunu
+  değiştirmiyor; boş metin, yalnız noktalama ve model yokken `null`.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
