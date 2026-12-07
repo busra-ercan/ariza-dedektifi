@@ -186,15 +186,52 @@ Elektrik sistemi rozeti farklı bir ikonla öne çıksın.
 - Marka alanı `<datalist>` ile öneri listesi oldu. Listede olmayan marka
   yazılabiliyor (NHTSA'da yüzlerce marka var; kapalı liste veri kaybettirir).
 - EV markası girilince "Elektrikli: Evet" otomatik seçiliyor ve altında
-  neden seçildiği yazıyor. Marka değiştirilirse otomatik seçim geri alınıyor;
-  kullanıcı Evet/Hayır'ı kendisi seçtiyse markaya bakılmıyor.
+  neden seçildiği yazıyor. Marka değiştirilirse otomatik seçim geri alınıyor.
+  (Yapay zekâ "kullanıcı kendisi seçtiyse markaya bakılmıyor" dedi, ama ilk
+  kod yalnızca "Evet" seçimini koruyordu; bu hata sonraki düzeltmede
+  giderildi, aşağıya bakın.)
 - Yalnızca tamamen elektrikli markalar otomatik işaretleniyor; FORD gibi
   karma markalarda markaya bakmak yetmiyor (model adı gerekir).
 - Tablo ve rozet istekleri 5. adıma alındı.
 
 **Açık konu:** 20 marka listesi Ödev 2 verisinden hesaplanmadı, genel
-bilgiye dayalı geçici bir liste. Ödev 2'deki gerçek marka sıklıkları ve
-`elektrikli_mi()` kodu ile güncellenecek.
+bilgiye dayalı geçici bir liste. Yapay zekâ bunu belirtti ve Ödev 2'deki
+gerçek sıklıkları ve `elektrikli_mi()` kodunu istedi.
+
+**Kabul ettiklerim:** Öneri listesi (`<datalist>`, listede olmayan marka
+da yazılabilir), otomatik seçim ve tablo/rozet isteklerinin 5. adıma
+alınması.
+
+**Değiştirdiklerim:** Aşağıdaki düzeltme.
+
+### Adım 4 düzeltmesi — Ödev 2'deki elektrikli_mi() kuralları
+
+**İstem:** Ödev 2'deki `EV_MARKALAR` (5 marka) ve `EV_MODELLER` (36 model)
+listelerini ve Python kodunu verdim. Marka EV markasıysa ya da model adı EV
+modellerinden birini içeriyorsa elektrikli sayılsın; 3 karakter ve daha kısa
+model adları tam kelime, uzunlar metin içinde eşleşsin; Python ile birebir
+aynı davransın. Model alanı değişince de otomatik seçim çalışsın. Marka
+listesinin başlığı "en sık 20" değil "Yaygın markalar" olsun.
+
+**Öneri / yapılanlar:**
+- `markalar.js`: `EV_MARKALAR`, `EV_MODELLER`, `evModeliBul()`,
+  `elektrikliNedeni()` (neden elektrikli sayıldığını döndürür) ve
+  `elektrikliMi()`. `SIK_MARKALAR` → `YAYGIN_MARKALAR` olarak değiştirildi.
+- Python'daki `str.split()` boş metinde `[]` döndürür, JavaScript'teki
+  `split()` ise `['']`; birebir aynı olsun diye boş parçalar ayıklandı.
+- Python ile karşılaştırma testi: 2.075 marka/model girdisi (özel durumlar,
+  36 modelin kendisi ve 2.000 rastgele birleşim) iki tarafta da çalıştırıldı;
+  **farklı sonuç: 0**.
+- Form: marka ya da model değişince kural çalışıyor; altında nedeni yazıyor
+  ("TESLA yalnızca elektrikli araç ürettiği için…" / "Model adı MACH-E
+  içerdiği için…").
+- Hata düzeltmesi: elektrikli alanının kaynağı artık takip ediliyor
+  (varsayılan / otomatik / kullanıcı). Kullanıcı "Hayır"ı kendisi seçip sonra
+  TESLA yazarsa seçimi artık değiştirilmiyor.
+
+**Gözlem (değiştirilmedi):** Uzun adlar metin içinde arandığı için
+"THUNDERBOLT" gibi bir model adı "BOLT" yüzünden elektrikli sayılır. Bu
+Python kuralının da davranışı; birebir uyum istendiği için korundu.
 
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 

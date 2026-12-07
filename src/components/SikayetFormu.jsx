@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { SIK_MARKALAR, elektrikliMarkaMi } from '../data/markalar.js'
+import { YAYGIN_MARKALAR, elektrikliNedeni } from '../data/markalar.js'
 import { SISTEMLER } from '../data/sistemler.js'
 import {
   EN_ESKI_YIL,
@@ -37,9 +37,10 @@ export default function SikayetFormu({ onKaydet }) {
   // yazmaya başlamadan formu kırmızıya boyamamak için.
   const [denendi, setDenendi] = useState(false)
   const [basariMesaji, setBasariMesaji] = useState('')
-  // "Elektrikli: Evet" marka yüzünden otomatik mi seçildi? Otomatikse ve
-  // marka değişirse geri alınır; kullanıcı kendisi seçtiyse dokunulmaz.
-  const [elektrikliOtomatik, setElektrikliOtomatik] = useState(false)
+  // Elektrikli alanını kim belirledi?
+  //  'varsayilan': kimse (Hayır)  'otomatik': marka/model kuralı  'kullanici': kullanıcı
+  // Kullanıcı Evet/Hayır'ı kendisi seçtiyse kural artık bu alana dokunmaz.
+  const [elektrikliKaynagi, setElektrikliKaynagi] = useState('varsayilan')
   const metinRef = useRef(null)
   const kimlik = useId() // etiket–alan eşleşmesi için benzersiz önek
 
@@ -48,32 +49,30 @@ export default function SikayetFormu({ onKaydet }) {
   const hatalar = denendi ? formuDogrula(alanlar) : {}
   const turkceUyarisi = turkceKarakterVarMi(alanlar.metin)
   const metinUzunlugu = alanlar.metin.trim().length
+  const otomatikNeden =
+    elektrikliKaynagi === 'otomatik' ? elektrikliNedeni(alanlar.marka, alanlar.model) : null
 
   function alanDegistir(ad, deger) {
     setAlanlar((onceki) => ({ ...onceki, [ad]: deger }))
     setBasariMesaji('')
   }
 
-  // Marka değişince elektrikli araç markası kontrolü (Ödev 2: elektrikli_mi)
-  function markaDegistir(deger) {
-    const evMarkasi = elektrikliMarkaMi(deger)
-    if (evMarkasi && !alanlar.elektrikli) {
-      setAlanlar((onceki) => ({ ...onceki, marka: deger, elektrikli: true }))
-      setElektrikliOtomatik(true)
-    } else if (!evMarkasi && elektrikliOtomatik) {
-      // Otomatik işaret geri alınır (ör. "TESLA" yazıp sonra silmek)
-      setAlanlar((onceki) => ({ ...onceki, marka: deger, elektrikli: false }))
-      setElektrikliOtomatik(false)
-    } else {
-      setAlanlar((onceki) => ({ ...onceki, marka: deger }))
+  // Marka ya da model değişince Ödev 2'deki elektrikli_mi() kuralı çalışır
+  function aracAlaniDegistir(ad, deger) {
+    const yeni = { ...alanlar, [ad]: deger }
+    if (elektrikliKaynagi !== 'kullanici') {
+      const elektrikli = elektrikliNedeni(yeni.marka, yeni.model) !== null
+      yeni.elektrikli = elektrikli
+      setElektrikliKaynagi(elektrikli ? 'otomatik' : 'varsayilan')
     }
+    setAlanlar(yeni)
     setBasariMesaji('')
   }
 
   // Kullanıcı Evet/Hayır'ı kendisi seçerse karar artık onundur
   function elektrikliSec(deger) {
     alanDegistir('elektrikli', deger)
-    setElektrikliOtomatik(false)
+    setElektrikliKaynagi('kullanici')
   }
 
   function gonder(olay) {
@@ -89,7 +88,7 @@ export default function SikayetFormu({ onKaydet }) {
     onKaydet(alanlar)
     setAlanlar(BOS_FORM)
     setDenendi(false)
-    setElektrikliOtomatik(false)
+    setElektrikliKaynagi('varsayilan')
     setBasariMesaji('Şikayet kaydedildi.')
     metinRef.current?.focus() // art arda kayıt girmeyi hızlandırır
   }
@@ -165,12 +164,16 @@ export default function SikayetFormu({ onKaydet }) {
             autoComplete="off"
             maxLength={50}
             value={alanlar.marka}
-            onChange={(e) => markaDegistir(e.target.value)}
+            onChange={(e) => aracAlaniDegistir('marka', e.target.value)}
             placeholder="Seçin ya da yazın"
+            aria-describedby={`${kimlik}-marka-ipucu`}
             className={`${GIRDI} ${HATA_YOK}`}
           />
+          <p id={`${kimlik}-marka-ipucu`} className="mt-1 text-xs text-slate-500">
+            Yaygın markalar listesinden seçin ya da yazın.
+          </p>
           <datalist id={`${kimlik}-markalar`}>
-            {SIK_MARKALAR.map((m) => (
+            {YAYGIN_MARKALAR.map((m) => (
               <option key={m} value={m} />
             ))}
           </datalist>
@@ -184,7 +187,7 @@ export default function SikayetFormu({ onKaydet }) {
             type="text"
             maxLength={50}
             value={alanlar.model}
-            onChange={(e) => alanDegistir('model', e.target.value)}
+            onChange={(e) => aracAlaniDegistir('model', e.target.value)}
             placeholder="F-150"
             className={`${GIRDI} ${HATA_YOK}`}
           />
@@ -231,10 +234,11 @@ export default function SikayetFormu({ onKaydet }) {
               Hayır
             </label>
           </div>
-          {elektrikliOtomatik && (
+          {otomatikNeden && (
             <p className="mt-1 text-xs text-slate-500">
-              {alanlar.marka.trim().toUpperCase()} yalnızca elektrikli araç ürettiği için otomatik
-              seçildi.
+              {otomatikNeden.tur === 'marka'
+                ? `${otomatikNeden.deger} yalnızca elektrikli araç ürettiği için otomatik seçildi.`
+                : `Model adı ${otomatikNeden.deger} içerdiği için otomatik seçildi.`}
             </p>
           )}
         </fieldset>
