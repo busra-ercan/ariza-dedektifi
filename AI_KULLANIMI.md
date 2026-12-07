@@ -59,3 +59,50 @@ istedim.
 
 **Değiştirdiklerim:** Değişiklik yok. Bu adımın commit'ini yapay zekâdan
 atmasını istedim.
+
+---
+
+## Ara adım — Model paketinin eklenmesi
+
+**İstem:** Önceki ödevde hazırladığım model paketini (`model_paketi.zip`)
+projeye açıp kendi mesajımla commit'lemesini istedim.
+
+**Öneri / yapılanlar:** Yapay zekâ zip'i açmadan önce içeriğini listeleyip
+dosyaların proje dışına yazılmadığını ve var olan dosyaların üzerine
+yazmadığını kontrol etti, sonra komutu olduğu gibi çalıştırdı. Model
+dosyalarındaki 10 sınıf adının `sistemler.js` etiketleriyle aynı olduğunu
+doğruladı.
+
+**Plandan sapma:** Model dosyaları planlanan `src/data/model.json` yerine
+`public/model/` altında (`model.json` + `model.bin`). `modeliYukle()` bunları
+`fetch` ile yüklüyor; 5,7 MB'lık dosyalar JavaScript paketine girmediği için
+bu yer daha uygun. Tahmin kodu planlandığı gibi `src/utils/model.js` içinde.
+
+**Kararım:** Commit'leri bundan sonra yine ben atacağım; yapay zekâ sadece
+commit mesajını önerecek.
+
+---
+
+## Adım 2 — Sistem listesi ve LocalStorage yardımcıları
+
+**İstem:** "2. adıma geçebilirsin."
+
+**Öneri / yapılanlar:**
+- `src/data/sistemler.js`: 10 sistem `{ deger, etiket, rozet }` biçiminde.
+  Etiketler modelin sınıf adlarıyla birebir aynı. Yardımcılar:
+  `degereGoreBul()`, `etiketeGoreBul()` (2. aşama için), `gecerliSistemMi()`.
+  `etiketeGoreBul()` birebir eşleşme yapar; "motor" ile "Motor" eşleşmez,
+  böylece model ile uygulama arasındaki uyumsuzluk gizlenmez.
+- Rozet renkleri tam Tailwind sınıfı olarak yazıldı (v4 parçalı/dinamik
+  sınıf adlarını bulamaz).
+- `src/utils/storage.js`: `sikayetleriOku()` ve `sikayetleriYaz()`.
+  LocalStorage erişilemezse ya da veri bozuksa uygulama çökmez; bozuk veri
+  silinmeden önce ayrı bir anahtara yedeklenir. Yazma başarısızsa (kota
+  dolu) `false` döner.
+- Model dosyasındaki 10 sınıfın hepsinin `etiketeGoreBul()` ile bulunduğu
+  ve storage fonksiyonlarının boş/bozuk/kota dolu durumları bir test
+  betiğiyle denendi.
+
+**Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
+
+**Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
