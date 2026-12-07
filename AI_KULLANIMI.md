@@ -354,6 +354,43 @@ yüklensin, buton "Güncelle" olsun.)
   belirtiliyor ("Örnek verileri kaldır" ile birlikte silinir).
 - Form düzenleme modunda farklı kayıtlarla render edilip kontrol edildi.
 
+**Kabul ettiklerim:** Adımın tamamı. Tarayıcıda denedim, çalışıyor.
+
+**Kararım — düzenlenen örnek kayıt örnek olarak kalır:** Yapay zekâ bu
+noktayı açık bıraktı ve düzenlenen örneğin kullanıcı kaydına dönüşmesinin
+de tek satırlık bir değişiklik olduğunu söyledi. Ben örnek olarak kalmasına
+karar verdim. Gerekçem: `kaynak` alanı verinin nereden geldiğini gösterir.
+Metin örnek veriden geliyor; düzenlemek kaydın kaynağını değiştirmez.
+Kaynak değişseydi örneklerle kullanıcı verisi birbirine karışırdı ve
+"Örnek verileri kaldır" düzenlenmiş örnekleri geride bırakırdı.
+Kod değişmedi.
+
+---
+
+## Adım 8 — Özet kartları
+
+**İstem:** "8. adıma geç."
+
+**Öneri / yapılanlar:**
+- `src/utils/istatistik.js` (React'ten bağımsız, test edildi):
+  `ozetHesapla()` toplam, örnek sayısı, EV sayısı ve oranı, en sık sistemi
+  hesaplıyor; `yuzdeYaz()` oranı Türkçe biçimde yazıyor ("%33,3").
+  Değerler saklanmıyor, her seferinde kayıtlardan hesaplanıyor.
+- `OzetKartlari.jsx`: formun üstünde üç kart.
+  - Toplam şikayet; altında kaç tanesinin kullanıcı, kaçının örnek olduğu.
+  - EV şikayet oranı; altında "11 şikayetin 3 tanesi elektrikli araç".
+  - En sık sistem: rozetle, altında şikayet sayısı ve oranı.
+  - Kayıt yokken "—" ve "Henüz kayıt yok".
+- Kartlar tablo filtrelerinden etkilenmiyor, tüm kayıtları özetliyor.
+- Tanınmayan sistem değerli (bozuk) kayıtlar en sık sistem sayımına
+  katılmıyor, toplamda sayılıyor.
+
+**Plandan sapma — eşitlik durumu:** Planda "eşitlikte listedeki ilk sistem
+gösterilir" denmişti. Uygulamada bu yanıltıcı çıktı: 10 örnek kaydın her
+biri farklı sistemden olduğu için kart tek başına "Motor" gösterirdi.
+Bunun yerine eşit sistemlerin hepsi gösteriliyor: 3'e kadar rozetle,
+daha fazlaysa "10 sistem eşit" ve altında sistem adları.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_

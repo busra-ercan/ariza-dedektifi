@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import OzetKartlari from './components/OzetKartlari.jsx'
 import SikayetFormu from './components/SikayetFormu.jsx'
 import SikayetListesi from './components/SikayetListesi.jsx'
 import { elektrikliMi } from './data/markalar.js'
@@ -60,6 +61,8 @@ function App() {
             Sayfayı yenilerseniz bu değişiklik kaybolur.
           </div>
         )}
+
+        <OzetKartlari sikayetler={sikayetler} />
 
         {/* key değişince form baştan kurulur: düzenlenecek kaydın değerleriyle
             ya da boş olarak. Böylece eski kaydın değerleri forma karışmaz. */}
