@@ -1,8 +1,15 @@
 # Arıza Dedektifi
 
-NHTSA araç şikayetlerini kaydeden ve şikayetin hangi araç sistemine ait
-olduğunu gösteren bir web uygulaması. Sunucu yoktur; veriler tarayıcıdaki
-LocalStorage'da saklanır.
+Sürücü anlatımından arızalı sisteme: şikayet metninden araç sistemi tahmini
+ve arıza kaydı. NHTSA araç şikayetlerini kaydeden ve şikayetin hangi araç
+sistemine ait olduğunu tarayıcıda çalışan bir modelle tahmin eden web
+uygulaması. Sunucu yoktur; veriler tarayıcıdaki LocalStorage'da saklanır.
+
+- **Canlı site:** https://ariza-dedektifi.netlify.app/
+- **GitHub:** https://github.com/busra-ercan/ariza-dedektifi
+- **Model eğitimi:** https://github.com/busra-ercan/vehicle-complaint-nlp-deep-learning
+
+![Arıza Dedektifi: şikayet formu, özet kartları ve model tahmini paneli](docs/ekran-goruntusu.png)
 
 ## Özellikler (1. aşama)
 
