@@ -129,8 +129,3 @@ LocalStorage anahtarı: `ariza-dedektifi:sikayetler:v1`
 
 `netlify.toml` derleme ayarlarını içerir (`npm run build`, yayın klasörü
 `dist`, Node 22). Depo Netlify'a bağlanınca ek ayar gerekmez.
-
-## Yol haritası
-
-- Model için güven eşiği: Ödev 2 test kümesinden hesaplanacak
-  (bkz. `AI_KULLANIMI.md` → Açık konu).
