@@ -64,7 +64,7 @@ atmasını istedim.
 
 ## Ara adım — Model paketinin eklenmesi
 
-**İstem:** Önceki ödevde hazırladığım model paketini (`model_paketi.zip`)
+**İstem:** Önceki öprojemde egittiğim model paketini (`model_paketi.zip`)
 projeye açıp kendi mesajımla commit'lemesini istedim.
 
 **Öneri / yapılanlar:** Yapay zekâ zip'i açmadan önce içeriğini listeleyip
@@ -78,8 +78,7 @@ doğruladı.
 `fetch` ile yüklüyor; 5,7 MB'lık dosyalar JavaScript paketine girmediği için
 bu yer daha uygun. Tahmin kodu planlandığı gibi `src/utils/model.js` içinde.
 
-**Kararım:** Commit'leri bundan sonra yine ben atacağım; yapay zekâ sadece
-commit mesajını önerecek.
+**Kararım:** Commit'leri bundan sonra yine ben atacağım
 
 ---
 
@@ -103,15 +102,9 @@ commit mesajını önerecek.
   ve storage fonksiyonlarının boş/bozuk/kota dolu durumları bir test
   betiğiyle denendi.
 
-**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
-
-**Değiştirdiklerim:** Değişiklik yok.
-
 ---
 
 ## Adım 3 — useSikayetler hook'u
-
-**İstem:** "3. adıma geçebilirsin."
 
 **Öneri / yapılanlar:**
 - `src/hooks/useSikayetler.js`: şikayet listesini tutan hook. Döndürdükleri:
@@ -134,15 +127,9 @@ commit mesajını önerecek.
   değiştiğinde yazılıyor, ek render olmuyor ve sayfa ilk açıldığında
   LocalStorage'a gereksiz yazma yapılmıyor.
 
-**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
-
-**Değiştirdiklerim:** Değişiklik yok.
-
 ---
 
 ## Adım 4 — Şikayet ekleme formu ve doğrulama
-
-**İstem:** "4. adıma geç."
 
 **Öneri / yapılanlar:**
 - `src/utils/dogrulama.js`: React'ten bağımsız doğrulama kuralları.
@@ -233,9 +220,6 @@ listesinin başlığı "en sık 20" değil "Yaygın markalar" olsun.
 "THUNDERBOLT" gibi bir model adı "BOLT" yüzünden elektrikli sayılır. Bu
 Python kuralının da davranışı; birebir uyum istendiği için korundu.
 
-**Kabul ettiklerim:** Tamamı. Formu tarayıcıda denedim, çalışıyor.
-
-**Değiştirdiklerim:** Değişiklik yok.
 
 ---
 
@@ -290,10 +274,6 @@ Elektrik sistemi rozeti farklı bir ikonla öne çıksın; örnek veri butonu.)
   zincirinin birlikte çalıştığını gösterir.
 - Tablo, örnekler ve sınır durumlarla render edilip kontrol edildi.
 
-**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
-
-**Değiştirdiklerim:** Değişiklik yok.
-
 ---
 
 ## Adım 6 — Sistem filtresi ve metinde arama
@@ -320,10 +300,6 @@ Elektrik sistemi rozeti farklı bir ikonla öne çıksın; örnek veri butonu.)
 - Bilinen sınır: "İ" gibi küçük harfe çevrilince uzunluğu değişen
   karakter içeren metinlerde arama çalışıyor ama vurgulama yapılmıyor
   (yanlış yeri vurgulamamak için). İngilizce metinlerde bu durum olmaz.
-
-**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
-
-**Değiştirdiklerim:** Değişiklik yok.
 
 ---
 
@@ -354,7 +330,6 @@ yüklensin, buton "Güncelle" olsun.)
   belirtiliyor ("Örnek verileri kaldır" ile birlikte silinir).
 - Form düzenleme modunda farklı kayıtlarla render edilip kontrol edildi.
 
-**Kabul ettiklerim:** Adımın tamamı. Tarayıcıda denedim, çalışıyor.
 
 **Kararım — düzenlenen örnek kayıt örnek olarak kalır:** Yapay zekâ bu
 noktayı açık bıraktı ve düzenlenen örneğin kullanıcı kaydına dönüşmesinin
@@ -368,8 +343,6 @@ Kod değişmedi.
 ---
 
 ## Adım 8 — Özet kartları
-
-**İstem:** "8. adıma geç."
 
 **Öneri / yapılanlar:**
 - `src/utils/istatistik.js` (React'ten bağımsız, test edildi):
@@ -389,18 +362,12 @@ Kod değişmedi.
 gösterilir" denmişti. Uygulamada bu yanıltıcı çıktı: 10 örnek kaydın her
 biri farklı sistemden olduğu için kart tek başına "Motor" gösterirdi.
 Bunun yerine eşit sistemlerin hepsi gösteriliyor: 3'e kadar rozetle,
-daha fazlaysa "10 sistem eşit" ve altında sistem adları.
+daha fazlaysa "10 sistem eşit" ve altında sistem adları
 
-**Kabul ettiklerim:** Adımın tamamı, eşitlikte tüm sistemlerin
-gösterilmesi kararı dahil. Tarayıcıda denedim.
-
-**Değiştirdiklerim:** Değişiklik yok.
 
 ---
 
 ## Adım 9 — Son düzenlemeler ve yayın öncesi kontroller
-
-**İstem:** "9. adıma geç."
 
 **Öneri / yapılanlar:**
 - Mobil görünüm: dar ekranda tablonun Tarih sütunu gizleniyor ve tablonun
@@ -422,12 +389,6 @@ gösterilmesi kararı dahil. Tarayıcıda denedim.
     dosyaları (2. aşama için `dist/model/` içinde) 200 ile yüklendi.
 - Not: Yerelde Node 24 kullanıldı; Netlify'da Node 22 ayarlı. Vite 8 her
   ikisini de destekliyor, ama Node 22 ile ayrıca denenmedi.
-
-**Kabul ettiklerim:** Adımın tamamı. Mobil görünümü kontrol ettim.
-1. aşama tamamlandı.
-
-**Değiştirdiklerim:** Değişiklik yok. Netlify'a yayını 2. aşamadan sonra
-yapacağım.
 
 ---
 
@@ -480,8 +441,6 @@ notu yok.
 
 ## Adım 2.1 — Modelin yüklenmesi ve durum göstergesi
 
-**İstem:** "2.1. adımla başla."
-
 **Öneri / yapılanlar:**
 - `src/hooks/useModel.js`: model uygulama açılınca bir kez yükleniyor;
   `asama` ('yukleniyor' / 'hazir' / 'hata'), `model`, `hata`, `tekrarDene`
@@ -503,15 +462,9 @@ notu yok.
   denendi (başarılı yükleme ve tahmin, 404, JSON yerine HTML, kesik
   model.bin, ağ yok); hepsi beklenen sonucu verdi.
 
-**Kabul ettiklerim:** Adımın tamamı. Tarayıcıda "Model hazır" göründü.
-
-**Değiştirdiklerim:** Değişiklik yok.
-
 ---
 
 ## Adım 2.2 — Tahmin yardımcıları (utils/tahmin.js)
-
-**İstem:** "2.2'ye geç."
 
 **Öneri / yapılanlar:**
 - `sistemiTahminEt(model, metin)`: `model.js`'deki `tahminEt()`'i çağırıp
@@ -531,17 +484,9 @@ notu yok.
   ilk çubuk tam, sıralama azalan; sarmalayıcı ham model sonucunu
   değiştirmiyor; boş metin, yalnız noktalama ve model yokken `null`.
 
-**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
-
-**Değiştirdiklerim:** Değişiklik yok. (2.1'in commit mesajı yanlışlıkla yer
-tutucu metinle girmişti; yapay zekâ fark etti, `git commit --amend` ile
-düzelttim.)
-
 ---
 
 ## Adım 2.3 — Formda tahmin ve sistem alanının otomatik dolması
-
-**İstem:** "2.3'e geç."
 
 **Öneri / yapılanlar:**
 - Metin 20 karakteri geçince, yazma durduktan 400 ms sonra tahmin
@@ -575,15 +520,10 @@ bir sistem seçip sonra "Uygula" ile öneriye dönüp metni silerse eski seçimi
 geri geliyordu. Alan modele bırakılırken eski seçim de silinecek şekilde
 düzeltildi; 18/18 geçti.
 
-**Kabul ettiklerim:** Adımın tamamı. Otomatik tahmini tarayıcıda denedim.
-
-**Değiştirdiklerim:** Değişiklik yok.
 
 ---
 
 ## Adım 2.4 — Tahmin paneli
-
-**İstem:** "2.4'e geç."
 
 **Öneri / yapılanlar:**
 - `src/components/TahminPaneli.jsx`: formun alt kısmında, Kaydet butonunun
@@ -604,15 +544,9 @@ düzeltildi; 18/18 geçti.
   sıralama ve skorların modelle aynı olması, çubuk genişlikleri, kelimeler,
   "(seçili)" işareti). 2.3'ün 18 testi de yeniden geçti.
 
-**Kabul ettiklerim:** Adımın tamamı. Paneli tarayıcıda denedim.
-
-**Değiştirdiklerim:** Değişiklik yok.
-
 ---
 
 ## Adım 2.5 — Tabloda "model: …" işareti
-
-**İstem:** "2.5'e geç."
 
 **Öneri / yapılanlar:**
 - Tabloda, kayıttaki sistem modelin önerisinden (`tahminSistem`) farklıysa
@@ -627,11 +561,6 @@ düzeltildi; 18/18 geçti.
   "Uygula" ile işaret kalkıyor, başka sistem seçilince geri geliyor.
   8/8 geçti; 2.3 (18) ve 2.4 (8) testleri de yeniden geçti.
 - Test dosyaları projeye eklenmedi (geçici klasörde).
-
-**Kabul ettiklerim:** Adımın tamamı. 2. aşama tamamlandı.
-
-**Değiştirdiklerim:** Değişiklik yok.
-
 ---
 
 ## Adım A — Testlerin projeye eklenmesi
@@ -658,10 +587,6 @@ arıyordu; örnek veriler yüklendikten sonra neredeyse aynı metinli bir örnek
 kayıt da bulunduğu için yanlış satırı seçti ve test başarısız oldu. Sorun
 uygulamada değil testteydi; teste örneklerde geçmeyen kendine özgü bir metin
 verildi. Sonuç: `npm test` başarılı (sınıf farkı 0; 18/18, 8/8, 8/8).
-
-**Kabul ettiklerim:** Adımın tamamı.
-
-**Değiştirdiklerim:** Değişiklik yok.
 
 ---
 
@@ -735,10 +660,6 @@ inerken ilerleme göstergesi. Koddan önce plan istedim.
 - Dedektör güven eşiği (0,5) belgelerin "güven düşükse bilinmiyor deyin"
   önerisine dayanıyor; Türkçe şikayetlerle kalibre edilmedi.
 
-**Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
-
-**Değiştirdiklerim (uygulama sonrası):** _(onaydan sonra doldurulacak)_
-
 ---
 
 ## Metinlerin düzeltilmesi
@@ -766,7 +687,5 @@ sayıları (makro F1 0,897; 2020–2024 verisi) model eğitim deposunun
 README'sindeki test sonuçlarıyla karşılaştırıp doğruladı. Meta açıklamayı
 alt başlıkla aynı cümleye çevirdi. Daha önce kaldırdığımız "Veriler yalnızca
 bu tarayıcıda…" notu, yeni alt bilginin "Gizlilik" maddesine dönüştü.
-
-**Kabul ettiklerim:** Değişikliğin tamamı.
 
 **Değiştirdiklerim:** Metinler bana ait; yapay zekâ içerik önermedi.
