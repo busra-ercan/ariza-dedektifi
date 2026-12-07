@@ -321,6 +321,39 @@ Elektrik sistemi rozeti farklı bir ikonla öne çıksın; örnek veri butonu.)
   karakter içeren metinlerde arama çalışıyor ama vurgulama yapılmıyor
   (yanlış yeri vurgulamamak için). İngilizce metinlerde bu durum olmaz.
 
+**Kabul ettiklerim:** Adımın tamamı, olduğu gibi.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım 7 — Düzenleme
+
+**İstem:** "7. adıma geç." (Planlamada kararım: kayıt üstteki forma
+yüklensin, buton "Güncelle" olsun.)
+
+**Öneri / yapılanlar:**
+- Tabloda her satıra "Düzenle" butonu eklendi. Tıklanınca kayıt üstteki
+  forma yükleniyor, sayfa forma kayıyor ve imleç metne geliyor. Düzenlenen
+  satır mavi vurgulanıyor ve "Düzenleniyor" yazıyor.
+- Form düzenlemede: başlık "Şikayeti düzenle", butonlar "Güncelle" ve
+  "Vazgeç"; Esc tuşu da vazgeçiyor. Güncellemeden sonra form boş hâle
+  dönüyor ve "Şikayet güncellendi." mesajı görünüyor.
+- Ekleme ve düzenleme aynı formu ve aynı doğrulama kurallarını kullanıyor.
+- Teknik tercih: forma kayıt `key` ile yükleniyor. Düzenlenecek kayıt
+  değişince form baştan kuruluyor ve başlangıç değerlerini bir kez alıyor;
+  `useEffect` ile kopyalama yapılmadığı için eski kaydın değerleri yenisine
+  karışamıyor.
+- App yalnızca düzenlenen kaydın kimliğini tutuyor; kayıt listeden
+  bulunuyor. Düzenleme sırasında kayıt silinirse ya da örnekler kaldırılırsa
+  form kendiliğinden "Yeni şikayet" hâline dönüyor.
+- Elektrikli alanı: kayıttaki değer marka/model kuralıyla uyumluysa
+  "otomatik" sayılıyor; uyumsuzsa (ör. TESLA ama "Hayır") kullanıcının
+  bilerek yaptığı seçim sayılıyor ve düzenlemede kural bu seçime dokunmuyor.
+- Örnek kayıt düzenlenirse `kaynak: "ornek"` olarak kalıyor ve formda bu
+  belirtiliyor ("Örnek verileri kaldır" ile birlikte silinir).
+- Form düzenleme modunda farklı kayıtlarla render edilip kontrol edildi.
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_

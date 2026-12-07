@@ -26,21 +26,51 @@ const GIRDI =
 const HATA_YOK = 'border-slate-300'
 const HATA_VAR = 'border-red-500'
 
+/** Kayıttaki değerleri form alanlarına çevirir (yıl sayıdan metne, null → ''). */
+function kayittanForma(kayit) {
+  return {
+    metin: kayit.metin ?? '',
+    marka: kayit.marka ?? '',
+    model: kayit.model ?? '',
+    modelYili: kayit.modelYili == null ? '' : String(kayit.modelYili),
+    elektrikli: kayit.elektrikli === true,
+    sistem: kayit.sistem ?? '',
+  }
+}
+
 /**
- * Şikayet ekleme formu.
- * onKaydet(alanlar): form geçerliyse ham alanlarla çağrılır;
- * temizleme ve kayıt oluşturma useSikayetler'de yapılır.
+ * Formdaki elektrikli değerinin kaynağını tahmin eder. Değer kurala uyuyorsa
+ * kural belirlemiş sayılır; uymuyorsa kullanıcı bilerek değiştirmiştir ve
+ * düzenlemede marka/model değişse bile bu seçime dokunulmaz.
  */
-export default function SikayetFormu({ onKaydet }) {
-  const [alanlar, setAlanlar] = useState(BOS_FORM)
+function elektrikliKaynaginiBul(alanlar) {
+  const kural = elektrikliNedeni(alanlar.marka, alanlar.model) !== null
+  if (kural === alanlar.elektrikli) return kural ? 'otomatik' : 'varsayilan'
+  return 'kullanici'
+}
+
+/**
+ * Şikayet ekleme ve düzenleme formu.
+ *  duzenlenen      : düzenlenecek kayıt; null ise yeni kayıt eklenir
+ *  onKaydet(alanlar): form geçerliyse ham alanlarla çağrılır; temizleme ve
+ *                     kayıt oluşturma/güncelleme useSikayetler'de yapılır
+ *  onVazgec()      : düzenlemeden çıkış (Vazgeç butonu ya da Esc)
+ *  baslangicMesaji : form açılırken gösterilecek mesaj (ör. "güncellendi")
+ *
+ * Düzenlenecek kayıt değişince form, App'teki `key` sayesinde baştan kurulur;
+ * başlangıç değerleri useState'e bir kez verilir, useEffect ile kopyalanmaz.
+ */
+export default function SikayetFormu({ duzenlenen = null, onKaydet, onVazgec, baslangicMesaji = '' }) {
+  const duzenleme = duzenlenen !== null
+  const [alanlar, setAlanlar] = useState(() => (duzenleme ? kayittanForma(duzenlenen) : BOS_FORM))
   // Hatalar ilk "Kaydet" denemesinden sonra gösterilir; kullanıcı daha
   // yazmaya başlamadan formu kırmızıya boyamamak için.
   const [denendi, setDenendi] = useState(false)
-  const [basariMesaji, setBasariMesaji] = useState('')
+  const [basariMesaji, setBasariMesaji] = useState(baslangicMesaji)
   // Elektrikli alanını kim belirledi?
   //  'varsayilan': kimse (Hayır)  'otomatik': marka/model kuralı  'kullanici': kullanıcı
   // Kullanıcı Evet/Hayır'ı kendisi seçtiyse kural artık bu alana dokunmaz.
-  const [elektrikliKaynagi, setElektrikliKaynagi] = useState('varsayilan')
+  const [elektrikliKaynagi, setElektrikliKaynagi] = useState(() => elektrikliKaynaginiBul(alanlar))
   const metinRef = useRef(null)
   const kimlik = useId() // etiket–alan eşleşmesi için benzersiz önek
 
@@ -86,6 +116,7 @@ export default function SikayetFormu({ onKaydet }) {
       return
     }
     onKaydet(alanlar)
+    if (duzenleme) return // App düzenlemeyi kapatır; form boş hâliyle yeniden kurulur
     setAlanlar(BOS_FORM)
     setDenendi(false)
     setElektrikliKaynagi('varsayilan')
@@ -113,13 +144,29 @@ export default function SikayetFormu({ onKaydet }) {
     )
   }
 
+  // Düzenlemede Esc ile vazgeçilebilir
+  function tusBasildi(olay) {
+    if (duzenleme && olay.key === 'Escape') onVazgec()
+  }
+
   return (
     <form
       onSubmit={gonder}
+      onKeyDown={tusBasildi}
       noValidate // tarayıcının İngilizce baloncukları yerine kendi Türkçe mesajlarımız
-      className="space-y-4 rounded-lg border border-slate-200 bg-white p-5 shadow-sm"
+      className={`space-y-4 rounded-lg border p-5 shadow-sm ${
+        duzenleme ? 'border-blue-300 bg-blue-50/40 ring-1 ring-blue-200' : 'border-slate-200 bg-white'
+      }`}
     >
-      <h2 className="text-lg font-semibold">Yeni şikayet</h2>
+      <div>
+        <h2 className="text-lg font-semibold">{duzenleme ? 'Şikayeti düzenle' : 'Yeni şikayet'}</h2>
+        {duzenleme && (
+          <p className="text-xs text-slate-500">
+            Değişiklikleri kaydetmek için "Güncelle"ye basın; vazgeçmek için Esc.
+            {duzenlenen.kaynak === 'ornek' && ' Bu bir örnek kayıt; düzenlense de örnek olarak kalır.'}
+          </p>
+        )}
+      </div>
 
       {/* Şikayet metni */}
       <div>
@@ -128,6 +175,8 @@ export default function SikayetFormu({ onKaydet }) {
         </label>
         <textarea
           ref={metinRef}
+          // Düzenleme başlayınca imleç doğrudan metne gelir (sayfa da forma kayar)
+          autoFocus={duzenleme}
           {...hataOzellikleri('metin')}
           rows={4}
           lang="en"
@@ -268,8 +317,17 @@ export default function SikayetFormu({ onKaydet }) {
           type="submit"
           className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
         >
-          Kaydet
+          {duzenleme ? 'Güncelle' : 'Kaydet'}
         </button>
+        {duzenleme && (
+          <button
+            type="button"
+            onClick={onVazgec}
+            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+          >
+            Vazgeç
+          </button>
+        )}
         {/* role=status: ekran okuyucular mesajı sesli bildirir */}
         <p role="status" className="text-sm text-green-700">
           {basariMesaji}

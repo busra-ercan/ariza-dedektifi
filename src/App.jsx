@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import SikayetFormu from './components/SikayetFormu.jsx'
 import SikayetListesi from './components/SikayetListesi.jsx'
 import { elektrikliMi } from './data/markalar.js'
@@ -5,8 +6,35 @@ import { ORNEK_SIKAYETLER } from './data/ornekSikayetler.js'
 import { useSikayetler } from './hooks/useSikayetler.js'
 
 function App() {
-  const { sikayetler, ekle, sil, topluEkle, kaynagaGoreSil, kayitHatasi } = useSikayetler()
+  const { sikayetler, ekle, guncelle, sil, topluEkle, kaynagaGoreSil, kayitHatasi } = useSikayetler()
   const ornekVar = sikayetler.some((k) => k.kaynak === 'ornek')
+
+  // Düzenleme: yalnızca kimlik tutulur, kaydın kendisi listeden bulunur.
+  // Kayıt bu sırada silinirse (ya da örnekler kaldırılırsa) bulunamaz ve
+  // form kendiliğinden "Yeni şikayet" hâline döner.
+  const [duzenlenenId, setDuzenlenenId] = useState(null)
+  const duzenlenen = sikayetler.find((k) => k.id === duzenlenenId) ?? null
+  const [formMesaji, setFormMesaji] = useState('')
+
+  function duzenlemeyeBasla(id) {
+    setDuzenlenenId(id)
+    setFormMesaji('')
+  }
+
+  function formuKaydet(alanlar) {
+    if (duzenlenen) {
+      guncelle(duzenlenen.id, alanlar)
+      setDuzenlenenId(null)
+      setFormMesaji('Şikayet güncellendi.')
+    } else {
+      ekle(alanlar) // "kaydedildi" mesajını form kendisi gösterir
+    }
+  }
+
+  function duzenlemedenVazgec() {
+    setDuzenlenenId(null)
+    setFormMesaji('')
+  }
 
   function ornekleriYukle() {
     // Elektrikli bilgisi formdakiyle aynı kuraldan (elektrikli_mi) hesaplanır
@@ -33,11 +61,21 @@ function App() {
           </div>
         )}
 
-        <SikayetFormu onKaydet={ekle} />
+        {/* key değişince form baştan kurulur: düzenlenecek kaydın değerleriyle
+            ya da boş olarak. Böylece eski kaydın değerleri forma karışmaz. */}
+        <SikayetFormu
+          key={duzenlenen?.id ?? 'yeni'}
+          duzenlenen={duzenlenen}
+          onKaydet={formuKaydet}
+          onVazgec={duzenlemedenVazgec}
+          baslangicMesaji={formMesaji}
+        />
 
         <SikayetListesi
           sikayetler={sikayetler}
           onSil={sil}
+          onDuzenle={duzenlemeyeBasla}
+          duzenlenenId={duzenlenen?.id ?? null}
           ornekVar={ornekVar}
           onOrnekYukle={ornekleriYukle}
           onOrnekKaldir={() => kaynagaGoreSil('ornek')}

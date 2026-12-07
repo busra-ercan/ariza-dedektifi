@@ -44,10 +44,20 @@ const KUCUK_BUTON =
  * Props:
  *  sikayetler      : gösterilecek kayıtlar
  *  onSil(id)       : silme onaylanınca çağrılır
+ *  onDuzenle(id)   : kayıt forma yüklenir
+ *  duzenlenenId    : şu an düzenlenen kayıt (satırı vurgulanır)
  *  ornekVar        : listede örnek kayıt var mı (buton metnini belirler)
  *  onOrnekYukle()  / onOrnekKaldir()
  */
-export default function SikayetListesi({ sikayetler, onSil, ornekVar, onOrnekYukle, onOrnekKaldir }) {
+export default function SikayetListesi({
+  sikayetler,
+  onSil,
+  onDuzenle,
+  duzenlenenId,
+  ornekVar,
+  onOrnekYukle,
+  onOrnekKaldir,
+}) {
   // Metni tam açılmış kayıtların kimlikleri. Set: aynı anda birden çok açık olabilir.
   const [acikMetinler, setAcikMetinler] = useState(() => new Set())
   // Silme onayı bekleyen kayıt. Tarayıcının confirm() penceresi yerine satır
@@ -198,7 +208,11 @@ export default function SikayetListesi({ sikayetler, onSil, ornekVar, onOrnekYuk
                 const parcalar = vurguParcalari(k.metin, araliklar, uzun && !acik ? kesim : k.metin.length)
 
                 return (
-                  <tr key={k.id} className="align-top hover:bg-slate-50/60">
+                  <tr
+                    key={k.id}
+                    className={`align-top ${k.id === duzenlenenId ? 'bg-blue-50' : 'hover:bg-slate-50/60'}`}
+                    aria-current={k.id === duzenlenenId ? 'true' : undefined}
+                  >
                     <td className="max-w-md px-5 py-3">
                       {k.kaynak === 'ornek' && (
                         <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-500">
@@ -262,15 +276,27 @@ export default function SikayetListesi({ sikayetler, onSil, ornekVar, onOrnekYuk
                             Vazgeç
                           </button>
                         </span>
+                      ) : k.id === duzenlenenId ? (
+                        <span className="text-xs font-medium text-blue-700">Düzenleniyor</span>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => setSilinecekId(k.id)}
-                          aria-label={`Şikayeti sil: ${k.metin.slice(0, 40)}`}
-                          className={`${KUCUK_BUTON} text-red-600 hover:bg-red-50 focus:ring-red-500`}
-                        >
-                          Sil
-                        </button>
+                        <span className="inline-flex gap-1">
+                          <button
+                            type="button"
+                            onClick={() => onDuzenle(k.id)}
+                            aria-label={`Şikayeti düzenle: ${k.metin.slice(0, 40)}`}
+                            className={`${KUCUK_BUTON} text-blue-700 hover:bg-blue-50 focus:ring-blue-500`}
+                          >
+                            Düzenle
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSilinecekId(k.id)}
+                            aria-label={`Şikayeti sil: ${k.metin.slice(0, 40)}`}
+                            className={`${KUCUK_BUTON} text-red-600 hover:bg-red-50 focus:ring-red-500`}
+                          >
+                            Sil
+                          </button>
+                        </span>
                       )}
                     </td>
                   </tr>
