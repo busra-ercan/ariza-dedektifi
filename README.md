@@ -41,9 +41,30 @@ LocalStorage'da saklanır.
 npm install
 npm run dev      # geliştirme sunucusu
 npm run lint     # kod denetimi (oxlint)
+npm test         # testler (aşağıya bakın)
 npm run build    # dist/ klasörüne üretim derlemesi
 npm run preview  # derlemeyi yerelde önizleme
 ```
+
+## Testler
+
+```bash
+npm test
+```
+
+Sırayla çalışan dört test; biri başarısız olursa komut hata koduyla biter.
+
+| Dosya | Ne test ediyor |
+|---|---|
+| `model_donusumu/dogrula.mjs` | JavaScript modelinin Python modeliyle aynı sonucu verdiği (1.613 metin: temizleme ve sınıf farkı 0) |
+| `tests/form_tahmin.test.mjs` | Formda tahmin: 400 ms gecikme, 20 karakter sınırı, kullanıcı seçimi ve "Uygula", beklemeden kaydetme, düzenleme, model yokken elle çalışma, Türkçe uyarısı (18 kontrol) |
+| `tests/tahmin_paneli.test.mjs` | Tahmin paneli: en olası 3 sistem, çubuk genişlikleri, destekleyen kelimeler, "(seçili)" işareti (8 kontrol) |
+| `tests/uctan_uca.test.mjs` | Tüm uygulama: model yükleme, kayıt, LocalStorage, tablodaki "model: …" işareti, düzenleme (8 kontrol) |
+
+Arayüz testleri tarayıcı yerine [jsdom](https://github.com/jsdom/jsdom) ile
+Node içinde çalışır; bileşenler Vite ile derlenir ve gerçek model dosyaları
+kullanılır. Ortak kurulum `tests/ortam.mjs` içindedir. Testler derlemeye
+(`dist/`) girmez.
 
 ## Klasör yapısı
 
@@ -54,6 +75,7 @@ src/
 ├── hooks/        useSikayetler (kayıtlar + LocalStorage), useModel (model yükleme)
 ├── utils/        storage, dogrulama, filtre, istatistik, model, tahmin
 └── data/         sistemler, markalar, ornekSikayetler
+tests/            Arayüz ve uçtan uca testler (npm test)
 public/model/     Eğitilmiş TF-IDF + Linear SVM modeli (model.json + model.bin)
 model_donusumu/   Modelin Python'dan JavaScript'e aktarılması ve doğrulaması
 ```

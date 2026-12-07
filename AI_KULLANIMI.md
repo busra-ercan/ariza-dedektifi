@@ -628,6 +628,37 @@ düzeltildi; 18/18 geçti.
   8/8 geçti; 2.3 (18) ve 2.4 (8) testleri de yeniden geçti.
 - Test dosyaları projeye eklenmedi (geçici klasörde).
 
+**Kabul ettiklerim:** Adımın tamamı. 2. aşama tamamlandı.
+
+**Değiştirdiklerim:** Değişiklik yok.
+
+---
+
+## Adım A — Testlerin projeye eklenmesi
+
+**İstem:** jsdom geliştirme bağımlılığı olarak kurulsun, üç test dosyası
+`tests/` klasörüne konsun ve `npm test` ile çalışsın; `dogrula.mjs` de
+`npm test`'e dahil olsun; README'ye test bölümü eklensin. (Aynı istemde
+çeviri paneli de istendi; onun için önce plan istendi, aşağıda ayrı bölüm.)
+
+**Öneri / yapılanlar:**
+- `jsdom@26` geliştirme bağımlılığı olarak kuruldu (testlerin geçici
+  klasörde kullandığı sürüm).
+- `tests/ortam.mjs`: üç testin ortak kurulumu (jsdom ile sahte tarayıcı,
+  Vite ile bileşen yükleme, gerçek model), kullanıcı etkileşimleri (yaz,
+  seç, tıkla, gönder, bekle) ve sonuç toplama. Bir kontrol bile başarısızsa
+  çıkış kodu 1 oluyor.
+- `tests/form_tahmin.test.mjs` (18), `tests/tahmin_paneli.test.mjs` (8),
+  `tests/uctan_uca.test.mjs` (8) ortak kuruluma taşındı.
+- `npm test`: `dogrula.mjs` + üç test sırayla; biri başarısız olursa durur.
+- README'ye test bölümü (dosyalar ve ne test ettikleri) eklendi.
+
+**Taşırken bulunan sorun:** Uçtan uca test bir satırı "brake pedal" metniyle
+arıyordu; örnek veriler yüklendikten sonra neredeyse aynı metinli bir örnek
+kayıt da bulunduğu için yanlış satırı seçti ve test başarısız oldu. Sorun
+uygulamada değil testteydi; teste örneklerde geçmeyen kendine özgü bir metin
+verildi. Sonuç: `npm test` başarılı (sınıf farkı 0; 18/18, 8/8, 8/8).
+
 **Kabul ettiklerim:** _(onaydan sonra doldurulacak)_
 
 **Değiştirdiklerim:** _(onaydan sonra doldurulacak)_
